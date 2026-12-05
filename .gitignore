@@ -1,0 +1,29 @@
+/docker/.env
+
+# Python
+/main/__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Runtime logs
+logs/
+*.log
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# web
+/web/node_modules
+/web/dist
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

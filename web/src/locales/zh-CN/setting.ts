@@ -1,0 +1,108 @@
+// Copyright 2026 Myyurie (https://github.com/Myyurie)
+export default {
+	setting: {
+		system: {
+			title: '系统配置',
+			sectionRetention: '日志保留',
+			retentionDays: '日志保留期限（天）',
+			retentionPlaceholder: '填 0 表示不清理',
+			retentionHint: '超过该天数的日志会被定期自动清理；默认 0 表示永久保留、不清理。',
+			daysUnit: '天',
+			indefinite: '不清理（永久保留）',
+			save: '保存',
+			saved: '系统配置已保存',
+			invalidRange: '保留天数需为 0 到 36500 之间的整数'
+		},
+		dateRange: {
+			to: '至',
+			start: '开始时间',
+			end: '结束时间'
+		},
+		log: {
+			total: '共 {total} 条',
+			time: '时间',
+			user: '操作用户',
+			result: '结果',
+			success: '成功',
+			failed: '失败'
+		},
+		user: {
+			title: '用户管理',
+			total: '共 {total} 人',
+			create: '新建用户',
+			username: '用户名',
+			selfTag: '本人',
+			name: '姓名',
+			globalRole: '全局角色',
+			roleSuper: '超级管理员',
+			roleViewer: '只读',
+			projectPerm: '项目权限',
+			permAll: '全部项目读写',
+			permNone: '无任何项目权限',
+			permOverrides: '{count} 项单独配置',
+			status: '状态',
+			lastLogin: '最后登录',
+			operation: '操作',
+			edit: '编辑',
+			delete: '删除',
+			empty: '暂无用户，点击右上角新建',
+			saveSuccess: '保存成功',
+			createSuccess: '创建成功',
+			enabled: '已启用',
+			disabled: '已禁用',
+			deleteTitle: '删除确认',
+			deleteConfirm: '确认删除用户「{name}」？删除后该账号立即失效且不可登录。',
+			deleted: '已删除'
+		},
+		userSet: {
+			avatar: '用',
+			editTitle: '编辑用户',
+			createTitle: '新建用户',
+			subtitle: '配置全局角色与各项目权限，带 * 为必填项',
+			tabBase: '基本信息',
+			tabPerms: '权限配置',
+			username: '用户名',
+			name: '姓名',
+			globalRole: '全局角色',
+			usernamePlaceholder: '登录账号',
+			passwordLabel: '密码',
+			passwordEditLabel: '重置密码（留空不改）',
+			passwordPlaceholder: '至少 8 位，含字母和数字',
+			passwordEditPlaceholder: '留空表示不修改',
+			optional: '选填',
+			email: '邮箱',
+			roleSuperDesc: '超级管理员（可读写全部）',
+			roleViewerDesc: '只读用户（默认无项目）',
+			roleHint: '超级管理员默认读写全部项目，无需逐项目配置；只读用户默认无任何项目权限，需要单独指定。',
+			superHint: '超级管理员对所有项目均为读写权限，无需逐项目配置。',
+			matrixCount: '{count} / {total} 已配置读写或只读',
+			matrixHint: '未单独配置的项目对只读用户即无任何权限，不写库。',
+			noProjects: '暂无项目',
+			permRw: '读写',
+			permViewer: '只读',
+			permNone: '无权限',
+			saveEdit: '保存修改',
+			createConfirm: '确认创建',
+			usernameRequired: '请输入用户名',
+			usernameLength: '长度 3 ~ 64 个字符',
+			passwordRequired: '请输入密码',
+			passwordMin: '密码至少 8 位，且需字母加数字组合',
+			passwordNeedLetterDigit: '密码需同时包含字母和数字',
+			emailInvalid: '邮箱格式不正确'
+		},
+		loginLog: {
+			title: '登录日志',
+			userPlaceholder: '操作用户（精准匹配）',
+			client: '客户端',
+			message: '说明',
+			empty: '没有符合条件的登录日志'
+		},
+		operationLog: {
+			title: '操作日志',
+			method: '方法',
+			path: '接口路径',
+			detail: '操作说明',
+			empty: '没有符合条件的操作日志'
+		}
+	}
+}

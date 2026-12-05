@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+  ClickHouse server config fragment merged into config.d.
+
+  Relax the tolerance limit for "suspicious broken parts".
+  Background: log_file is a ReplacingMergeTree, and the cursor INSERTs a row each time it advances;
+  frequent writes occasionally produce 0-byte half-written parts on Windows bind mounts / overlayfs.
+  Once the default threshold of 100 is exceeded, the whole table is deemed TOO_MANY_UNEXPECTED_DATA_PARTS
+  and refuses to mount, which in turn drags down loading of the entire database (queries on system.tables etc. all return 722),
+  ultimately causing web_api / app to fail init_db() and exit at startup.
+
+  Raising the threshold only means "don't refuse to mount due to broken parts"; it does not repair them:
+  broken parts are moved to <table>/detached/, and the broken data remains unreadable.
+  Long term, part generation volume still needs to be reduced (see batched writes in app/engine/cursor_buffer.py).
+-->
+<clickhouse>
+    <merge_tree>
+        <max_suspicious_broken_parts>1000</max_suspicious_broken_parts>
+    </merge_tree>
+</clickhouse>

@@ -1,0 +1,132 @@
+// Copyright 2026 Myyurie (https://github.com/Myyurie)
+/* ========== AI drawer panel (slides out from the right) ==========
+   Global styles, shared by panels like the classification AI assistant and filename regex AI assistant.
+   Attached under body as a whole (via Teleport in components), so uses fixed positioning and doesn't depend on parents. */
+
+.ai-drawer-mask {
+	position: fixed;
+	inset: 0;
+	z-index: 1999;
+	background: rgba(23, 43, 77, 0.18);
+}
+
+.ai-drawer {
+	position: fixed;
+	/* Starts below the page top title bar, not flush to the top */
+	top: 124px;
+	right: 0;
+	z-index: 2000;
+	width: 560px;
+	/* Height determined by content, grows down after results appear; when too long, max-height provides fallback scrolling */
+	max-height: calc(100vh - 140px);
+	padding: 20px 22px;
+	background: var(--bg-card);
+	border: 1px solid var(--line-card);
+	border-right: none;
+	border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+	/* Inner primary vertical bar + outer shadow: consistent with ai-panel, making the side border clearly float out of the content background.
+	   Use inset shadow instead of ::before -- this panel has overflow-y:auto, absolutely positioned pseudo-elements would scroll with content. */
+	box-shadow:
+		inset 3px 0 0 var(--primary-color),
+		-12px 0 32px rgba(23, 43, 77, 0.14);
+	overflow-y: auto;
+}
+
+.ai-drawer-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.ai-drawer-title {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--text-strong);
+}
+
+.ai-drawer-icon {
+	color: var(--primary-color);
+}
+
+.ai-drawer-close {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border: none;
+	border-radius: var(--radius-md);
+	background: transparent;
+	color: var(--text-faint);
+	cursor: pointer;
+
+	&:hover {
+		background: var(--primary-light);
+		color: var(--primary-color);
+	}
+}
+
+.ai-drawer-tip {
+	margin: 10px 0 12px;
+	font-size: 12.5px;
+	line-height: 1.6;
+	color: var(--text-muted);
+}
+
+/* Note: this file is global style (imported by components, not compiled by Vue),
+   cannot use :deep() -- that's not valid CSS, the whole rule gets discarded by the browser.
+   Just nest child selectors directly. */
+.ai-drawer-textarea {
+	.el-textarea__inner {
+		border-radius: var(--radius-md);
+		background: var(--fill-field);
+		font-family: Consolas, Monaco, monospace;
+		font-size: 12.5px;
+		line-height: 1.6;
+		box-shadow: 0 0 0 1px var(--line-field) inset;
+	}
+}
+
+.ai-drawer-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 12px;
+}
+
+.ai-drawer-submit {
+	background: var(--grad-primary);
+	border: none;
+	font-weight: 600;
+
+	&:hover {
+		background: var(--grad-primary-hover);
+	}
+}
+
+/* Drawer slides in + mask fades in */
+.ai-drawer-slide-enter-active,
+.ai-drawer-slide-leave-active {
+	transition:
+		transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+		opacity 0.28s ease;
+}
+
+.ai-drawer-slide-enter-from,
+.ai-drawer-slide-leave-to {
+	transform: translateX(100%);
+	opacity: 0.5;
+}
+
+.ai-drawer-fade-enter-active,
+.ai-drawer-fade-leave-active {
+	transition: opacity 0.2s ease;
+}
+
+.ai-drawer-fade-enter-from,
+.ai-drawer-fade-leave-to {
+	opacity: 0;
+}

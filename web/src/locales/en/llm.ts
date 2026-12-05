@@ -1,0 +1,65 @@
+// Copyright 2026 Myyurie (https://github.com/Myyurie)
+export default {
+	llm: {
+		provider: {
+			title: 'AI Providers',
+			total: 'Total {total}',
+			create: 'New Provider',
+			searchPlaceholder: 'Search provider name / API format',
+			name: 'Provider Name',
+			active: 'Active',
+			baseUrl: 'API Base URL',
+			currentModel: 'Current Model',
+			notSelected: 'Not selected',
+			createdAt: 'Created At',
+			operation: 'Actions',
+			edit: 'Edit',
+			delete: 'Delete',
+			restore: 'Restore',
+			empty: 'No providers yet. Click the top-right button to create one.',
+			saveSuccess: 'Saved',
+			createSuccess: 'Created',
+			switchSuccess: 'Switched',
+			deleteTitle: 'Confirm Deletion',
+			deleteConfirm: 'Delete provider "{name}"? AI analysis will no longer be able to use it.',
+			deleted: 'Deleted',
+			restored: 'Restored "{name}"'
+		},
+		providerSet: {
+			name: 'Provider Name',
+			avatar: 'LLM',
+			editTitle: 'Edit Model Provider',
+			createTitle: 'New Model Provider',
+			subtitle: 'Used for log AI analysis; only one provider is active at a time',
+			namePlaceholder: 'e.g. Production Claude',
+			apiFormat: 'API Format',
+			baseUrl: 'API Base URL',
+			apiKey: 'API Key',
+			model: 'Model',
+			modelHint: 'Click a model card to select it; re-fetch after changing the URL or key',
+			fetchModels: 'Fetch Models',
+			noModels: 'No models yet. Click "Fetch Models" to load them from this provider',
+			manualPlaceholder: 'Enter a model id manually if the API does not support model listing',
+			add: 'Add',
+			selectedModel: 'Selected model: {model}',
+			noModelHint: 'A provider cannot be enabled without a selected model',
+			save: 'Save',
+			createConfirm: 'Create',
+			nameRequired: 'Please enter provider name',
+			nameLength: '1 to 64 characters',
+			apiFormatRequired: 'Please select an API format',
+			baseUrlRequired: 'Please enter the API base URL',
+			apiKeyRequired: 'Please enter API Key',
+			apiKeyKeepHint: 'Leave empty to keep the saved key',
+			apiKeySecureHint: 'API Key is stored encrypted, no need to worry about leaks',
+			apiKeyMaskedHint: 'The saved key is shown partially; clear the field and re-enter to replace it.',
+			modelsFetched: 'Fetched {count} models',
+			formatDesc: {
+				anthropic_messages: 'Official Claude /v1/messages API',
+				openai_chat_completions: 'OpenAI and compatible services (DeepSeek, Qwen, vLLM, etc.)',
+				openai_responses: 'OpenAI new /responses API',
+				google_gemini: 'Gemini generateContent API'
+			}
+		}
+	}
+}

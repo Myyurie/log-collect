@@ -1,0 +1,65 @@
+// Copyright 2026 Myyurie (https://github.com/Myyurie)
+export default {
+	llm: {
+		provider: {
+			title: 'AI模型供应商',
+			total: '共 {total} 条',
+			create: '新建供应商',
+			searchPlaceholder: '搜索供应商名称 / API 格式',
+			name: '供应商名称',
+			active: '应用中',
+			baseUrl: 'API 地址',
+			currentModel: '当前模型',
+			notSelected: '未选择',
+			createdAt: '创建时间',
+			operation: '操作',
+			edit: '编辑',
+			delete: '删除',
+			restore: '恢复',
+			empty: '暂无供应商，点击右上角新建',
+			saveSuccess: '保存成功',
+			createSuccess: '创建成功',
+			switchSuccess: '切换成功',
+			deleteTitle: '删除确认',
+			deleteConfirm: '确认删除供应商「{name}」？删除后 AI 分析将无法使用它。',
+			deleted: '已删除',
+			restored: '已恢复「{name}」'
+		},
+		providerSet: {
+			name: '供应商名称',
+			avatar: '模',
+			editTitle: '编辑模型供应商',
+			createTitle: '新建模型供应商',
+			subtitle: '用于日志 AI 分析；同一时间只有一个供应商生效',
+			namePlaceholder: '例如 生产环境 Claude',
+			apiFormat: 'API 格式',
+			baseUrl: 'API 地址',
+			apiKey: 'API Key',
+			model: '模型',
+			modelHint: '点击模型卡片即选中；换地址或换密钥后需重新拉取',
+			fetchModels: '拉取模型列表',
+			noModels: '暂无模型，点击「拉取模型列表」从该供应商获取',
+			manualPlaceholder: '接口不支持模型列表时可手填模型 id',
+			add: '添加',
+			selectedModel: '已选模型：{model}',
+			noModelHint: '未选模型时无法启用该供应商',
+			save: '保存',
+			createConfirm: '确认创建',
+			nameRequired: '请输入供应商名称',
+			nameLength: '长度在 1 到 64 个字符',
+			apiFormatRequired: '请选择 API 格式',
+			baseUrlRequired: '请输入 API 地址',
+			apiKeyRequired: '请输入 API Key',
+			apiKeyKeepHint: '留空表示不修改已保存的密钥',
+			apiKeySecureHint: 'API Key 使用加密存储，不用担心泄露风险',
+			apiKeyMaskedHint: '已保存的密钥只显示部分字符；要更换请清空后重新填写。',
+			modelsFetched: '已获取 {count} 个模型',
+			formatDesc: {
+				anthropic_messages: 'Claude 官方 /v1/messages 接口',
+				openai_chat_completions: 'OpenAI 及各类兼容服务（DeepSeek、Qwen、vLLM 等）',
+				openai_responses: 'OpenAI 新版 /responses 接口',
+				google_gemini: 'Gemini generateContent 接口'
+			}
+		}
+	}
+}

@@ -1,0 +1,275 @@
+// Copyright 2026 Myyurie (https://github.com/Myyurie)
+/* ========== example-set dialog (edit / create example) ==========
+   Global styles, imported by example-set.vue via import.
+   Enclosed under .example-set-dialog as a whole to avoid leakage of generic class names like .grid / .field.
+   Colors / radii / shadows use tokens from styles/index.css uniformly. */
+
+.example-set-dialog {
+	/* EP has a uniform padding on the .el-dialog root, cancel that plus the derived header/footer spacing here, let each block control its own */
+	--el-dialog-padding-primary: 0;
+	padding: 0;
+	border-radius: var(--radius-card);
+	overflow: hidden;
+	box-shadow: var(--shadow-raised);
+
+	.el-dialog__header {
+		padding: 0;
+		margin: 0;
+	}
+
+	.el-dialog__body {
+		padding: 20px 26px 4px;
+	}
+
+	.el-dialog__footer {
+		padding: 14px 26px 20px;
+		border-top: 1px solid var(--line-soft);
+		background: var(--fill-subtle);
+	}
+
+	/* ========== Header: fade glow ========== */
+	.dlg-header {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding: 20px 26px 18px;
+		background:
+			radial-gradient(120% 160% at 0% 0%, rgba(61, 140, 255, 0.12), transparent 62%),
+			linear-gradient(180deg, var(--bg-card) 0%, var(--bg-header-tint) 100%);
+		overflow: hidden;
+	}
+
+	.dlg-avatar {
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		border-radius: var(--radius-xl);
+		font-size: 19px;
+		font-weight: 600;
+		color: #fff;
+		background: var(--grad-avatar);
+		box-shadow: var(--primary-glow);
+	}
+
+	.dlg-heading {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.dlg-title-row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.dlg-title {
+		font-size: 18px;
+		font-weight: 650;
+		letter-spacing: 0.2px;
+		color: var(--text-strong);
+		line-height: 1.3;
+	}
+
+	.dlg-pill {
+		padding: 2px 9px;
+		border-radius: var(--radius-pill);
+		font-size: 11px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.4px;
+		color: var(--primary-deep);
+		background: var(--primary-light);
+		border: 1px solid var(--primary-border);
+	}
+
+	.dlg-subtitle {
+		margin-top: 3px;
+		font-size: 12.5px;
+		color: var(--text-muted);
+	}
+
+	.dlg-close {
+		flex-shrink: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 30px;
+		height: 30px;
+		border: none;
+		border-radius: var(--radius-md);
+		background: var(--bg-elevated);
+		color: var(--text-faint);
+		font-size: 15px;
+		cursor: pointer;
+		transition:
+			background 0.16s ease,
+			color 0.16s ease;
+
+		&:hover {
+			background: var(--primary-light);
+			color: var(--primary-color);
+		}
+	}
+
+	/* ========== Form area ========== */
+	.grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0 18px;
+	}
+
+	.span-2 {
+		grid-column: span 2;
+	}
+
+	.field .el-form-item {
+		margin-bottom: 16px;
+	}
+
+	.field .el-form-item__label {
+		padding-bottom: 5px;
+		font-size: 12.5px;
+		font-weight: 600;
+		color: var(--text-label);
+		letter-spacing: 0.2px;
+		line-height: 1.4;
+	}
+
+	.field .el-select,
+	.field .el-input {
+		width: 100%;
+	}
+
+	.field .el-input__wrapper,
+	.field .el-textarea__inner {
+		border-radius: var(--radius-md);
+		background: var(--fill-field);
+		box-shadow: 0 0 0 1px var(--line-field) inset;
+		transition:
+			box-shadow 0.18s ease,
+			background 0.18s ease;
+	}
+
+	.field .el-input__wrapper:hover,
+	.field .el-textarea__inner:hover {
+		background: var(--bg-card);
+		box-shadow: 0 0 0 1px var(--line-hover) inset;
+	}
+
+	.field .el-input__wrapper.is-focus,
+	.field .el-textarea__inner:focus {
+		background: var(--bg-card);
+		box-shadow:
+			0 0 0 1px var(--primary-color) inset,
+			var(--primary-halo);
+	}
+
+	/* ========== Status segmented control ========== */
+	.status-seg {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px;
+		width: 100%;
+	}
+
+	.status-opt {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 11px 14px;
+		border: 1px solid var(--line-field);
+		border-radius: var(--radius-lg);
+		background: var(--fill-field);
+		cursor: pointer;
+		text-align: left;
+		transition:
+			border-color 0.18s ease,
+			background 0.18s ease,
+			box-shadow 0.18s ease,
+			transform 0.18s ease;
+
+		&:hover {
+			border-color: var(--line-hover);
+			background: var(--bg-card);
+		}
+
+		&.active {
+			border-color: var(--primary-border-strong);
+			background: var(--primary-fill-soft);
+			box-shadow: 0 0 0 3px rgba(61, 140, 255, 0.12);
+		}
+	}
+
+	.status-dot {
+		flex-shrink: 0;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--text-faint);
+		transition: background 0.18s ease;
+	}
+
+	.status-opt.active .status-dot {
+		background: var(--primary-color);
+		box-shadow: 0 0 0 4px rgba(61, 140, 255, 0.16);
+	}
+
+	.status-copy {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		line-height: 1.35;
+	}
+
+	.status-name {
+		font-size: 13.5px;
+		font-weight: 600;
+		color: var(--text-body);
+	}
+
+	.status-desc {
+		font-size: 11.5px;
+		color: var(--text-faint);
+	}
+
+	.status-check {
+		flex-shrink: 0;
+		font-size: 15px;
+		color: var(--primary-color);
+	}
+
+	/* ========== Footer ========== */
+	.dlg-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.footer-actions {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-left: auto;
+	}
+
+	.el-button--large {
+		border-radius: var(--radius-md);
+	}
+
+	.el-button--primary {
+		background: var(--grad-primary);
+		border: none;
+		font-weight: 600;
+		letter-spacing: 0.3px;
+		box-shadow: var(--primary-glow);
+
+		&:hover {
+			background: var(--grad-primary-hover);
+		}
+	}
+}

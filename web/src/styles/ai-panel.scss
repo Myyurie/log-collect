@@ -1,0 +1,183 @@
+// Copyright 2026 Myyurie (https://github.com/Myyurie)
+/* ========== AI panel inside the dialog (slides out from the right of the content area) ==========
+   Global styles, shared by the rule engine AI panel and the filename regex AI panel in the project edit dialog.
+   The panel is absolutely positioned, attached inside the dialog content area (.dlg-body-wrap),
+   so it naturally sits above the edit dialog and won't be covered; its position is fixed at the right of the form area,
+   regardless of which AI button is clicked, ensuring consistent position after clicking either. */
+
+/* Mask: slightly darkens the form area so the panel clearly floats above (not fully black, keeping the dialog usable) */
+.ai-mask {
+	position: absolute;
+	inset: 0;
+	z-index: 19;
+	background: rgba(23, 43, 77, 0.08);
+}
+
+.ai-panel {
+	position: absolute;
+	/* Positioning reference is .dlg-body-wrap: it has already been extended with negative margin to the outer edge of el-dialog__body's padding,
+	   so the following offsets must account for body's padding (20 26 4) to match the original visual position.
+	   Top: body top padding 20 + tabs title row 40 + spacing below it 16 */
+	top: 76px;
+	/* Right: body left/right padding 26, kept aligned with the form item's inner edge */
+	right: 26px;
+	/* Bottom: original 80px + body bottom padding 4 */
+	bottom: 84px;
+	z-index: 20;
+	width: 440px;
+	display: flex;
+	flex-direction: column;
+	padding: 18px 20px;
+	background: var(--bg-card);
+	/* Border + deep shadow + left primary bar, three layers clearly separating the panel from the form area */
+	border: 1px solid var(--line-hover);
+	border-radius: var(--radius-lg);
+	box-shadow:
+		-16px 0 36px rgba(23, 43, 77, 0.16),
+		0 2px 8px rgba(23, 43, 77, 0.06);
+	overflow: hidden;
+
+	/* Left primary vertical bar: makes it obvious this is a standalone overlay, not part of the form */
+	&::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 0;
+		bottom: 0;
+		width: 3px;
+		background: var(--grad-primary);
+	}
+}
+
+.ai-head {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--line-soft);
+}
+
+.ai-head-title {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--text-strong);
+}
+
+.ai-head-icon {
+	color: var(--primary-color);
+}
+
+.ai-close {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border: none;
+	border-radius: var(--radius-md);
+	background: transparent;
+	color: var(--text-faint);
+	cursor: pointer;
+
+	&:hover {
+		background: var(--primary-light);
+		color: var(--primary-color);
+	}
+}
+
+.ai-tip {
+	flex-shrink: 0;
+	margin: 10px 0 12px;
+	font-size: 12.5px;
+	line-height: 1.6;
+	color: var(--text-muted);
+}
+
+/* All text boxes in the panel share the same appearance: the rule panel's text box is a direct child of the panel,
+   the filename panel's two text boxes are nested in .fn-field, covered together.
+   Note: this file is global style (imported by components, not compiled by Vue), cannot use :deep(),
+   otherwise the whole rule is treated as an invalid selector and discarded by the browser. */
+.ai-panel .el-textarea__inner {
+	border-radius: var(--radius-md);
+	background: var(--fill-field);
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12.5px;
+	line-height: 1.6;
+	box-shadow: 0 0 0 1px var(--line-field) inset;
+}
+
+/* The rule panel's text box additionally takes the remaining height: panel height is fixed by top/bottom,
+   if the text box has a fixed height via rows, once content exceeds the panel height the bottom action buttons get
+   clipped by overflow:hidden. Here make it flexible, actual height distributed by flex.
+   Only applies to the text box that is a direct child of the panel; the filename panel's text boxes keep their rows height. */
+.ai-panel > .ai-textarea {
+	flex: 1 1 0;
+	min-height: 120px;
+	overflow: hidden;
+
+	.el-textarea__inner {
+		height: 100%;
+	}
+}
+
+.ai-actions {
+	flex-shrink: 0;
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 14px;
+}
+
+.ai-submit {
+	background: var(--grad-primary);
+	border: none;
+	font-weight: 600;
+
+	&:hover {
+		background: var(--grad-primary-hover);
+	}
+}
+
+.ai-reason {
+	margin-top: 12px;
+	padding: 10px 12px;
+	border-radius: var(--radius-md);
+	background: var(--primary-fill-soft);
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--text-body);
+}
+
+.ai-reason-tag {
+	margin-right: 6px;
+	font-weight: 700;
+	color: var(--primary-deep);
+}
+
+/* Panel slides in from the right, slides out in reverse when closed */
+.ai-slide-enter-active,
+.ai-slide-leave-active {
+	transition:
+		transform 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+		opacity 0.26s ease;
+}
+
+.ai-slide-enter-from,
+.ai-slide-leave-to {
+	transform: translateX(100%);
+	opacity: 0.4;
+}
+
+.ai-fade-enter-active,
+.ai-fade-leave-active {
+	transition: opacity 0.2s ease;
+}
+
+.ai-fade-enter-from,
+.ai-fade-leave-to {
+	opacity: 0;
+}

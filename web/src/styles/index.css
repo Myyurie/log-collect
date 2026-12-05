@@ -1,0 +1,223 @@
+/* Copyright 2026 Myyurie (https://github.com/Myyurie) */
+/* ========== Theme: light blue + white ========== */
+:root {
+	--primary-color: #3d8cff;
+	--primary-deep: #2f6fd6;
+	--primary-light: #eaf3ff;
+
+	/* Override Element Plus primary color to light blue */
+	--el-color-primary: #3d8cff;
+	--el-color-primary-light-3: #6aa7ff;
+	--el-color-primary-light-5: #96c1ff;
+	--el-color-primary-light-7: #c1dbff;
+	--el-color-primary-light-8: #d6e8ff;
+	--el-color-primary-light-9: #eaf3ff;
+	--el-color-primary-dark-2: #3170cc;
+
+	/* ---------- Primary derivatives: gradient / border / fill / focus ring ---------- */
+	--grad-primary: linear-gradient(135deg, #4a97ff 0%, #2f6fd6 100%);
+	--grad-primary-hover: linear-gradient(135deg, #5ea2ff 0%, #3a7ce0 100%);
+	--grad-avatar: linear-gradient(135deg, #3d8cff, #3167b8);
+	--primary-border: #c1dbff;
+	--primary-border-strong: #8fbcf7;
+	--primary-fill-soft: #f2f8ff;
+	--primary-halo: 0 0 0 4px rgba(61, 140, 255, 0.12);
+	--primary-glow: 0 6px 16px rgba(61, 140, 255, 0.34);
+
+	/* ---------- Neutrals (with blue tint, avoiding warm/cool clash with primary) ---------- */
+	--text-strong: #1f2a3c;
+	--text-title: #1d2129;
+	--text-body: #2c3849;
+	--text-label: #56637a;
+	--text-muted: #8b97a8;
+	--text-faint: #93a0b2;
+	--line-soft: #edf2fa;
+	--line-field: #e6edf7;
+	--line-hover: #cfe0f7;
+	--fill-field: #f7f9fc;
+	--fill-subtle: #fbfcfe;
+	--fill-page: #f5f6f8;
+
+	/* ---------- Semantic backgrounds / foregrounds (dark mode overrides same-named variables) ---------- */
+	--bg-body: #e9f1fa; /* outermost page background */
+	--bg-page: #f5f6f8; /* content area background */
+	--bg-card: #ffffff; /* light background for cards / dialogs / menus / inputs */
+	--bg-card-soft: #fdfeff; /* card gradient end */
+	--bg-elevated: #ffffff; /* overlays / dropdowns */
+	--bg-sidebar: #f7f8fa; /* sidebar */
+	--bg-menu-hover: #eef1f5; /* menu hover */
+	--bg-header-tint: #f8fbff; /* card header gradient end */
+	--bg-table-head: #eff5fd; /* table header */
+	--bg-table-striped: #fafcff; /* zebra stripe */
+	--text-page: #303640; /* body text */
+	--text-tab: #5b6b80; /* unselected tab */
+	--text-menu: #4e5969; /* first-level menu */
+	--text-menu-sub: #5b6b80; /* second-level menu */
+	--line-strong: #e5e6eb; /* sidebar / tab divider */
+	--line-tab: #e8edf5; /* tab inner border */
+	--line-card: #edf2fa; /* card outer frame: more visible than --line-soft in dark mode */
+
+	/* End colors of the sidebar menu bottom fade mask (dark mode needs a dark base, otherwise a bright strip shows) */
+	--sidebar-fade-from: rgba(247, 248, 250, 0);
+	--sidebar-fade-to: rgba(247, 248, 250, 0.95);
+
+	/* ---------- Status colors (success / warning / danger) ---------- */
+	--text-success: #0f7a4a;
+	--text-danger: #e5484d;
+	--text-warning: #b4541b;
+	--bg-success-soft: #eafaf1;
+	--bg-danger-soft: #ffecec;
+	--bg-warning-soft: #fff4e8;
+	--line-success: #c9ecd9;
+	--line-danger: #f7d4d4;
+	--line-warning: #ffd9b0;
+
+	/* ---------- Border radius tiers ---------- */
+	--radius-sm: 8px;
+	--radius-md: 9px;
+	--radius-lg: 11px;
+	--radius-xl: 13px;
+	--radius-card: 16px;
+	--radius-pill: 999px;
+
+	/* ---------- Shadow tiers ---------- */
+	--shadow-control: 0 3px 8px rgba(61, 140, 255, 0.32);
+	--shadow-card: 0 2px 10px rgba(61, 140, 255, 0.07), 0 8px 24px rgba(96, 149, 216, 0.08);
+	--shadow-raised: 0 2px 8px rgba(61, 140, 255, 0.08), 0 24px 60px rgba(31, 72, 133, 0.24);
+}
+
+/* ========== Dark theme: override same-named semantic variables + fine-tune Element Plus variables ========== */
+html.dark {
+	--primary-color: #5b9dff;
+	--primary-deep: #8ab8ff;
+	--primary-light: #1a2b44;
+
+	--el-color-primary: #5b9dff;
+	--el-color-primary-light-3: #4a7fc4;
+	--el-color-primary-light-5: #3a6091;
+	--el-color-primary-light-7: #293f5a;
+	--el-color-primary-light-8: #213143;
+	--el-color-primary-light-9: #1a2530;
+	--el-color-primary-dark-2: #7db4ff;
+
+	--grad-primary: linear-gradient(135deg, #4a90ff 0%, #2f6fd6 100%);
+	--grad-primary-hover: linear-gradient(135deg, #5da1ff 0%, #3a7ce0 100%);
+	--grad-avatar: linear-gradient(135deg, #4a90ff, #3468b5);
+	--primary-border: #294062;
+	--primary-border-strong: #3a5d8f;
+	--primary-fill-soft: #16202e;
+	--primary-halo: 0 0 0 4px rgba(91, 157, 255, 0.16);
+	--primary-glow: 0 6px 16px rgba(47, 111, 214, 0.4);
+
+	/* Neutral: overall darkened, retaining blue-tinted hierarchy */
+	--text-strong: #e6ebf3;
+	--text-title: #e6ebf3;
+	--text-body: #c8d1de;
+	--text-label: #a9b5c6;
+	--text-muted: #7f8da1;
+	--text-faint: #67748a;
+	--line-soft: #232a35;
+	--line-field: #2b3442;
+	--line-hover: #3a4a62;
+	--fill-field: #1a2029;
+	--fill-subtle: #1b2129;
+	--fill-page: #151a21;
+
+	--bg-body: #0e1218;
+	--bg-page: #151a21;
+	--bg-card: #1a2029;
+	--bg-card: #1a2029;
+	--bg-card-soft: #1e252f; /* card gradient end */
+	--bg-elevated: #1e252f;
+	--bg-sidebar: #141922;
+	--bg-menu-hover: #232b37;
+	--bg-header-tint: #1b222c;
+	--bg-table-head: #1d2531;
+	--bg-table-striped: #191f28;
+	--text-page: #c8d1de;
+	--text-tab: #9aa7b8;
+	--text-menu: #a9b5c6;
+	--text-menu-sub: #93a0b2;
+	--line-strong: #232a35;
+	--line-tab: #2b3442;
+	--line-card: #45566e;
+	--sidebar-fade-from: rgba(20, 25, 34, 0);
+	--sidebar-fade-to: rgba(20, 25, 34, 0.95);
+
+	--text-success: #4ade80;
+	--text-danger: #f87171;
+	--text-warning: #fbbf6b;
+	--bg-success-soft: #12251c;
+	--bg-danger-soft: #2a1618;
+	--bg-warning-soft: #2a2014;
+	--line-success: #1f4734;
+	--line-danger: #5a2a2c;
+	--line-warning: #5a3f22;
+
+	--shadow-control: 0 3px 8px rgba(47, 111, 214, 0.35);
+	--shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
+	--shadow-raised: 0 2px 8px rgba(0, 0, 0, 0.4), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* In dark mode, multi-select dropdown / input tags: EP's default background is the same as the input, nearly no border.
+   Add a border + slightly brighter background so capsules like "selected log level" are clearly distinguishable. */
+html.dark .el-select__wrapper .el-tag,
+html.dark .el-input__wrapper .el-tag {
+	--el-tag-bg-color: var(--bg-elevated);
+	--el-tag-border-color: var(--line-hover);
+	--el-tag-text-color: var(--text-body);
+}
+
+/* Dark dialogs: content area and card are both dark, add a brighter border to the outer frame,
+   so the dialog's own boundary also stands out from the mask background */
+html.dark .el-dialog {
+	border: 1px solid var(--line-card);
+	box-shadow: var(--shadow-raised);
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+	height: 100%;
+}
+
+body {
+	font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
+		'Microsoft YaHei', Arial, sans-serif;
+	font-size: 14px;
+	color: var(--text-page);
+	background: var(--bg-body);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Note: custom ::-webkit-scrollbar makes Chromium fall back to main-thread scrolling, may drop frames on Windows.
+   Globally disabled; used only locally in SidebarMenu (hidden fine bar). If scrolling there becomes janky, revert it first */
+
+/* Row hover neutral grey (EP default is primary-light-9 blue) */
+.el-table {
+	--el-table-row-hover-bg-color: var(--bg-menu-hover);
+}
+
+/* Table header: light blue background + heavier bottom border, clearly separated from data rows
+   (selector includes __header-wrapper for higher specificity, overriding EP fixed column's background: inherit) */
+.el-table .el-table__header-wrapper tr th.el-table__cell {
+	background: var(--bg-table-head);
+	color: var(--text-body);
+	font-weight: 600;
+	border-bottom: 1px solid var(--line-field);
+}
+
+/* Zebra stripe very light blue-white, avoiding warm/cool clash between neutral grey and primary */
+.el-table .el-table__body-wrapper tr.el-table__row--striped td.el-table__cell {
+	background: var(--bg-table-striped);
+}
+
+.el-table td.el-table__cell {
+	border-bottom: 1px solid var(--line-soft);
+}

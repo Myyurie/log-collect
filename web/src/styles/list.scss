@@ -1,0 +1,220 @@
+// Copyright 2026 Myyurie (https://github.com/Myyurie)
+/* ========== example-list list page (single card: card header + filter + table + pagination) ==========
+   Global styles, imported by example-list.vue via import.
+   Enclosed under .example-list as a whole to avoid generic class name leakage.
+   Colors / radii / shadows use tokens from styles/index.css uniformly. */
+
+.example-list {
+	height: 100%;
+	min-height: 0;
+}
+
+/* ========== Single card: card header + table + pagination ========== */
+.table-card {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-card-soft) 100%);
+	border-radius: var(--radius-card);
+	border: 1px solid var(--line-card);
+	box-shadow: var(--shadow-card);
+	overflow: hidden;
+}
+
+/* ---- Card header: title on the left + toolbar on the right, background with a subtle primary glow ---- */
+.card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+	padding: 16px 20px;
+	border-bottom: 1px solid var(--line-soft);
+	background:
+		radial-gradient(120% 200% at 0% 0%, rgba(61, 140, 255, 0.1), transparent 55%),
+		linear-gradient(180deg, var(--bg-card) 0%, var(--bg-header-tint) 100%);
+	flex-shrink: 0;
+}
+
+.ph-title-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.ph-title {
+	font-size: 17px;
+	font-weight: 650;
+	letter-spacing: 0.2px;
+	color: var(--text-strong);
+	line-height: 1.3;
+}
+
+.ph-pill {
+	padding: 2px 9px;
+	border-radius: var(--radius-pill);
+	font-size: 11px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.4px;
+	color: var(--primary-deep);
+	background: var(--primary-light);
+	border: 1px solid var(--primary-border);
+}
+
+.card-tools {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+
+	.el-button--primary {
+		background: var(--grad-primary);
+		border: none;
+		font-weight: 600;
+		box-shadow: var(--shadow-control);
+
+		&:hover {
+			background: var(--grad-primary-hover);
+		}
+	}
+}
+
+.toolbar-right {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+
+	.el-button {
+		border-radius: var(--radius-md);
+		border-color: var(--line-field);
+		background: var(--bg-card);
+
+		&:hover {
+			border-color: var(--line-hover);
+			color: var(--primary-color);
+			background: var(--primary-light);
+		}
+	}
+}
+
+/* ---- Filter bar: scroll container / arrows / gradient / control shell are all inside the FilterBar component ---- */
+/* Only need to supplement container-level layout and control widths */
+.card-search {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+
+	.bar-wrap {
+		flex: 1;
+		min-width: 0;
+	}
+
+	/* First control aligns with the table's left edge (track's original 26px left padding is reserved for the scroll arrow,
+	   the left arrow only appears after scrolling right, no need to reserve space permanently) */
+	.bar-track {
+		padding-left: 10px;
+	}
+}
+
+.status-filter {
+	flex: 0 0 120px;
+	width: 120px;
+}
+
+.search-input {
+	flex: 0 0 260px;
+	width: 260px;
+
+	/* Button hugs the right edge: remove wrapper's right padding, also remove suffix's right offset */
+	.el-input__wrapper {
+		padding-right: 0;
+	}
+
+	.el-input__suffix {
+		right: 0;
+	}
+
+	/* When there is content, shift the clear icon left to avoid crowding the button */
+	.el-input__clear {
+		margin-right: 6px;
+	}
+}
+
+/* Search button embedded inside the input on the right */
+.search-btn {
+	flex-shrink: 0;
+	height: 26px;
+	padding: 0 12px;
+	margin: 0 3px 0 0;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: var(--grad-primary);
+	color: #ffffff;
+	font-size: 13px;
+	box-shadow: none;
+	transition: background 0.16s ease;
+
+	&:hover,
+	&:focus {
+		background: var(--grad-primary-hover);
+		color: #ffffff;
+	}
+}
+
+/* ---- Table: its own card, with spacing from the card header / filter bar ---- */
+.table-wrap {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	margin: 8px 20px 16px;
+	background: var(--bg-card);
+	border: 1px solid var(--line-card);
+	//border-radius: var(--radius-card);
+	box-shadow: var(--shadow-card);
+	overflow: hidden;
+
+	.el-table {
+		flex: 1;
+		min-height: 0;
+	}
+
+	/* Taller header row, separated from data rows */
+	.el-table th.el-table__cell {
+		padding-top: 16px;
+		padding-bottom: 16px;
+	}
+
+	/* Data rows slightly taller, but lower than the header */
+	.el-table td.el-table__cell {
+		padding-top: 10px;
+		padding-bottom: 10px;
+	}
+
+	/* First and last header cells align with the card header's left */
+	.el-table th.el-table__cell:first-child .cell,
+	.el-table td.el-table__cell:first-child .cell {
+		padding-left: 20px;
+	}
+
+	.el-table th.el-table__cell:last-child .cell,
+	.el-table td.el-table__cell:last-child .cell {
+		padding-right: 20px;
+	}
+
+	.el-tag {
+		border-radius: var(--radius-pill);
+		font-weight: 600;
+	}
+}
+
+.pagination {
+	flex-shrink: 0;
+	display: flex;
+	justify-content: flex-end;
+	padding: 12px 20px;
+	border-top: 1px solid var(--line-soft);
+	background: var(--fill-subtle);
+}
