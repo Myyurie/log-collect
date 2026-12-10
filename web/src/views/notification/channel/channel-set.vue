@@ -176,12 +176,16 @@ import MSTeamsConfig from './components/msteams-config.vue'
 import TwitchConfig from './components/twitch-config.vue'
 import WebhookConfig from './components/webhook-config.vue'
 import FeishuConfig from './components/feishu-config.vue'
+import DingTalkConfig from './components/dingtalk-config.vue'
+import WeComConfig from './components/wecom-config.vue'
 
 // Channel type -> config child component. To add a channel, write a child component and add an entry in
 // CHANNEL_TYPES of src/api/notification.ts; registering one line here is enough.
 const CONFIG_COMPONENTS: Record<string, Component> = {
 	email: EmailConfig,
 	feishu: FeishuConfig,
+	dingtalk: DingTalkConfig,
+	wecom: WeComConfig,
 	discord: DiscordConfig,
 	slack: SlackConfig,
 	mattermost: MattermostConfig,

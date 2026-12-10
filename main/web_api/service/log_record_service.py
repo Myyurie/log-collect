@@ -29,6 +29,7 @@ def list_logs(
     end_time: datetime | None = None,
     filename: str | None = None,
     content: str | None = None,
+    content_regex: bool = False,
 ) -> tuple[list[dict], int]:
     visible = admin_service.visible_project_ids(db, admin)
     # If a project is specified, first confirm it is visible; otherwise 404 (same as "project not found", not revealing existence)
@@ -45,6 +46,7 @@ def list_logs(
         end_time=end_time,
         filename=filename,
         content=content,
+        content_regex=content_regex,
     )
     return [to_out(r) for r in rows], total
 
@@ -83,4 +85,56 @@ def to_out(row: LogRecord, *, truncate: bool = True) -> dict:
         "message": row.message,
         "filename": row.filename,
         "extra": row.extra,
+    }
+
+
+# Integrated view default cap and hard ceiling for the user-adjustable limit.
+INTEGRATED_DEFAULT = 5000
+INTEGRATED_MAX = 50000
+
+
+def list_integrated(
+    db: Session,
+    admin: Admin,
+    *,
+    project_id: str | None = None,
+    level: str | None = None,
+    start_time: datetime | None = None,
+    end_time: datetime | None = None,
+    filename: str | None = None,
+    content: str | None = None,
+    content_regex: bool = False,
+    limit: int = INTEGRATED_DEFAULT,
+) -> dict:
+    """Integrated view: return up to `limit` matched logs (full content) plus the distinct file list.
+
+    Same filters and permission narrowing as the list endpoint, but unpaginated (time-ascending so the
+    timeline reads top-to-bottom). `total` is the true hit count; `truncated` flags when the limit clipped it.
+    """
+    limit = max(1, min(int(limit), INTEGRATED_MAX))
+    visible = admin_service.visible_project_ids(db, admin)
+    if project_id:
+        admin_service.ensure_project_readable(admin, project_id)
+    rows, total = list_records(
+        db,
+        skip=0,
+        limit=limit,
+        project_id=project_id,
+        project_ids=visible,
+        level=level,
+        start_time=start_time,
+        end_time=end_time,
+        filename=filename,
+        content=content,
+        content_regex=content_regex,
+    )
+    rows = sorted(rows, key=lambda r: (r.timestamp, r.id))
+    items = [to_out(r, truncate=False) for r in rows]
+    files = sorted({r.filename for r in rows if r.filename})
+    return {
+        "total": total,
+        "truncated": total > limit,
+        "limit": limit,
+        "files": files,
+        "items": items,
     }

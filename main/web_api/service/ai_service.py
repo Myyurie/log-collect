@@ -308,11 +308,14 @@ def _validate_classifications(data: dict) -> ClassificationSuggestOut:
     return ClassificationSuggestOut(items=items, reason=reason)
 
 
-def suggest_classifications(db: Session, project_id: str, log_text: str) -> ClassificationSuggestOut:
+def suggest_classifications(
+    db: Session, project_id: str, log_text: str, requirement: str = ""
+) -> ClassificationSuggestOut:
     """Combine the project's rule engine config + log sample to produce a suggested list of classifications to create.
 
     Classifications match "already-split single logs", and the split method depends on the rule engine's split regex,
     so the rule engine must exist first with a configured split regex; otherwise the suggested regexes have nothing to match.
+    `requirement` is an optional extra instruction appended to the prompt for the model.
     """
     rule = rule_engine_service.get_out_by_project(db, project_id)
     if rule is None:
@@ -325,12 +328,21 @@ def suggest_classifications(db: Session, project_id: str, log_text: str) -> Clas
         [
             {
                 "role": "user",
-                "content": f"Project config:\n{context}\n\nLog sample:\n\n{log_text}",
+                "content": _classification_user_text(context, log_text, requirement),
             }
         ],
         system=get_prompt("classification"),
     )
     return _validate_classifications(_parse_json(content))
+
+
+def _classification_user_text(context: str, log_text: str, requirement: str) -> str:
+    """Build the classification user message; append the user's extra requirement when provided (English scaffolding)."""
+    text = f"Project config:\n{context}\n\nLog sample:\n\n{log_text}"
+    req = (requirement or "").strip()
+    if req:
+        text += f"\n\nAdditional requirements (follow these when designing the classifications):\n{req}"
+    return text
 
 
 # ==================== Filename match regex ====================

@@ -85,6 +85,7 @@ export default {
 			tip: 'Paste a log snippet and AI will use the current project rules to suggest classifications based on the types of entries it finds (with match patterns, levels and priorities). Review and check the ones you want to create.',
 			placeholder:
 				'Paste log content here, for example:\n2026-09-27 10:12:33 INFO [order] created id=1024\n2026-09-27 10:12:34 ERROR [order] connection refused to mysql://db:3306',
+			requirementPlaceholder: 'Extra requirements (optional): tell the AI what to focus on; appended to the prompt',
 			analyzing: 'Analyzing…',
 			submit: 'Analyze',
 			count: '{n} suggestions, {m} selected',

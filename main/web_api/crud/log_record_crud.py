@@ -75,6 +75,7 @@ def list_records(
     end_time: datetime | None = None,
     filename: str | None = None,
     content: str | None = None,
+    content_regex: bool = False,
 ) -> tuple[list[LogRecord], int]:
     """Query logs by multiple conditions, returning (current page, total).
 
@@ -107,7 +108,12 @@ def list_records(
     if filename and filename.strip():
         query = query.filter(func.like(LogRecord.filename, build_filename_pattern(filename)))
     if content and content.strip():
-        query = query.filter(func.positionCaseInsensitiveUTF8(LogRecord.content, content.strip()) > 0)
+        term = content.strip()
+        if content_regex:
+            # ClickHouse match() uses RE2 (no catastrophic backtracking); case-insensitivity comes from (?i) in the pattern
+            query = query.filter(func.match(LogRecord.content, term))
+        else:
+            query = query.filter(func.positionCaseInsensitiveUTF8(LogRecord.content, term) > 0)
     if keywords:
         # Multiple keyword groups: any one group matching is sufficient (OR); case-insensitive contains match on the body
         terms = [(kw or "").strip() for kw in keywords]

@@ -26,6 +26,17 @@
 				</p>
 
 				<el-input
+					v-model="requirement"
+					class="ai-drawer-req"
+					type="textarea"
+					:rows="2"
+					resize="none"
+					maxlength="2000"
+					show-word-limit
+					:placeholder="t('classification.ai.requirementPlaceholder')"
+				/>
+
+				<el-input
 					v-model="text"
 					class="ai-drawer-textarea"
 					type="textarea"
@@ -227,6 +238,7 @@ const visible = computed({
 const { t } = useI18n()
 
 const text = ref('')
+const requirement = ref('')
 const loading = ref(false)
 const creating = ref(false)
 const reason = ref('')
@@ -240,6 +252,7 @@ watch(
 	open => {
 		if (!open) return
 		text.value = ''
+		requirement.value = ''
 		reason.value = ''
 		suggestions.value = []
 		picked.value = []
@@ -300,7 +313,7 @@ async function submit() {
 	}
 	loading.value = true
 	try {
-		const res = await suggestClassifications(props.projectId, value)
+		const res = await suggestClassifications(props.projectId, value, requirement.value.trim())
 		suggestions.value = res.data.items ?? []
 		reason.value = res.data.reason || ''
 		picked.value = suggestions.value.map((_, i) => i)
@@ -364,6 +377,10 @@ async function createPicked() {
 </script>
 
 <style scoped lang="scss">
+.ai-drawer-req {
+	margin-bottom: 10px;
+}
+
 .ai-cp-result {
 	margin-top: 18px;
 	padding-top: 16px;

@@ -13,6 +13,8 @@ export interface ChannelTypeMeta {
 export const CHANNEL_TYPES: ChannelTypeMeta[] = [
 	{ value: 'email', label: 'Email', desc: 'SMTP email notification', icon: 'Message' },
 	{ value: 'feishu', label: 'Feishu', desc: 'Feishu custom bot', icon: 'Promotion' },
+	{ value: 'dingtalk', label: 'DingTalk', desc: 'DingTalk custom bot', icon: 'ChatDotRound' },
+	{ value: 'wecom', label: 'WeCom', desc: 'WeCom group bot', icon: 'ChatLineRound' },
 	{ value: 'discord', label: 'Discord', desc: 'Discord channel webhook', icon: 'ChatDotRound' },
 	{ value: 'slack', label: 'Slack', desc: 'Slack incoming webhook', icon: 'ChatLineRound' },
 	{ value: 'mattermost', label: 'Mattermost', desc: 'Mattermost incoming webhook', icon: 'ChatSquare' },

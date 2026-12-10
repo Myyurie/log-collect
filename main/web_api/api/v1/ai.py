@@ -44,7 +44,7 @@ def classification_suggest(
 ) -> ResponseModel:
     # Suggestions fold the project's rule / host path context into the model prompt, so project visibility must be checked first; otherwise it is unauthorized probing
     admin_service.ensure_project_readable(current, req.project_id)
-    result = ai_service.suggest_classifications(db, req.project_id, req.log_text)
+    result = ai_service.suggest_classifications(db, req.project_id, req.log_text, req.requirement)
     return ResponseModel(
         message=translate("ok.ai_classification_count", current_locale(), count=len(result.items)),
         data=ClassificationSuggestOut.model_validate(result),

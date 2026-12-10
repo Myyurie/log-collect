@@ -48,11 +48,11 @@ export interface ClassificationSuggestResult {
 }
 
 // Combine the project's rule engine config + log samples to have AI suggest classifications to create
-export function suggestClassifications(projectId: string, logText: string) {
+export function suggestClassifications(projectId: string, logText: string, requirement = '') {
 	return request({
 		url: '/ai/classification_suggest',
 		method: 'POST',
-		data: { project_id: projectId, log_text: logText },
+		data: { project_id: projectId, log_text: logText, requirement },
 		timeout: 180000,
 		alertOnError: true
 	})

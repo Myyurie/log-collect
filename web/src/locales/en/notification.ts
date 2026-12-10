@@ -7,6 +7,8 @@ export default {
 		channelType: {
 			email: 'Email',
 			feishu: 'Feishu',
+			dingtalk: 'DingTalk',
+			wecom: 'WeCom',
 			discord: 'Discord',
 			slack: 'Slack',
 			mattermost: 'Mattermost',
@@ -19,6 +21,8 @@ export default {
 		channelTypeDesc: {
 			email: 'SMTP email notifications',
 			feishu: 'Feishu custom bot',
+			dingtalk: 'DingTalk custom bot',
+			wecom: 'WeCom group bot',
 			discord: 'Discord channel webhook',
 			slack: 'Slack incoming webhook',
 			mattermost: 'Mattermost incoming webhook',
@@ -243,6 +247,31 @@ export default {
 				textDesc: 'Plain text message, most compatible',
 				card: 'Card',
 				cardDesc: 'Colored by alert level, more eye-catching',
+				timeout: 'Timeout (seconds)'
+			},
+			dingtalk: {
+				webhook: 'Webhook URL',
+				webhookRequired: 'Please enter the Webhook URL',
+				webhookInvalid: 'Please enter a URL starting with http(s)://',
+				secret: 'Sign Key',
+				secretPlaceholder: 'Fill in if the bot has "sign" enabled, otherwise leave blank',
+				atMobiles: '@ Phone Numbers',
+				atMobilesPlaceholder: 'Phone numbers, separated by newline or comma (optional)',
+				atAll: '@ Everyone',
+				timeout: 'Timeout (seconds)'
+			},
+			wecom: {
+				webhook: 'Webhook URL',
+				webhookRequired: 'Please enter the Webhook URL',
+				webhookInvalid: 'Please enter a URL starting with http(s)://',
+				msgFormat: 'Message Format',
+				markdown: 'Markdown',
+				markdownDesc: 'Supports headings and formatting; body capped at ~4KB',
+				text: 'Text',
+				textDesc: 'Plain text, supports @ phone numbers',
+				mentionedMobiles: '@ Phone Numbers (text format only)',
+				mentionedMobilesPlaceholder: 'Phone numbers, separated by newline or comma (optional)',
+				mentionedAll: '@ Everyone (text format only)',
 				timeout: 'Timeout (seconds)'
 			}
 		}

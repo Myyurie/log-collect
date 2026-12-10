@@ -25,3 +25,13 @@ class LogRecordOut(BaseModel):
     message: str | None = None
     filename: str | None = None
     extra: str | None = None
+
+
+class IntegratedLogsOut(BaseModel):
+    """Integrated view: full-content items, distinct file list, and whether the limit clipped the result."""
+
+    total: int
+    truncated: bool
+    limit: int
+    files: list[str]
+    items: list[LogRecordOut]

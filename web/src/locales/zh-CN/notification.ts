@@ -7,6 +7,8 @@ export default {
 		channelType: {
 			email: '邮件',
 			feishu: '飞书',
+			dingtalk: '钉钉',
+			wecom: '企业微信',
 			discord: 'Discord',
 			slack: 'Slack',
 			mattermost: 'Mattermost',
@@ -19,6 +21,8 @@ export default {
 		channelTypeDesc: {
 			email: 'SMTP 邮件通知',
 			feishu: '飞书自定义机器人',
+			dingtalk: '钉钉自定义机器人',
+			wecom: '企业微信群机器人',
 			discord: 'Discord 频道 Webhook',
 			slack: 'Slack Incoming Webhook',
 			mattermost: 'Mattermost Incoming Webhook',
@@ -240,6 +244,31 @@ export default {
 				textDesc: '纯文本消息，通用性最好',
 				card: '卡片',
 				cardDesc: '按告警级别着色，更醒目',
+				timeout: '超时（秒）'
+			},
+			dingtalk: {
+				webhook: 'Webhook 地址',
+				webhookRequired: '请输入 Webhook 地址',
+				webhookInvalid: '请填写 http(s):// 开头的地址',
+				secret: '加签密钥',
+				secretPlaceholder: '机器人开启「加签」时填写，否则留空',
+				atMobiles: '@ 手机号',
+				atMobilesPlaceholder: '填手机号，多个用换行或逗号分隔（选填）',
+				atAll: '@ 所有人',
+				timeout: '超时（秒）'
+			},
+			wecom: {
+				webhook: 'Webhook 地址',
+				webhookRequired: '请输入 Webhook 地址',
+				webhookInvalid: '请填写 http(s):// 开头的地址',
+				msgFormat: '消息格式',
+				markdown: 'Markdown',
+				markdownDesc: '支持标题与格式，正文上限约 4KB',
+				text: '文本',
+				textDesc: '纯文本，支持 @ 手机号',
+				mentionedMobiles: '@ 手机号（仅文本格式）',
+				mentionedMobilesPlaceholder: '填手机号，多个用换行或逗号分隔（选填）',
+				mentionedAll: '@ 所有人（仅文本格式）',
 				timeout: '超时（秒）'
 			}
 		}

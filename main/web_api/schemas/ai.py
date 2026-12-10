@@ -34,10 +34,12 @@ class RuleSuggestOut(BaseModel):
 
 
 class ClassificationSuggestRequest(BaseModel):
-    """Log sample + target project. The project determines which rule engine configuration to use as context."""
+    """Log sample + target project (+ optional extra requirement). The project determines which rule engine configuration to use as context."""
 
     project_id: str = Field(min_length=1)
     log_text: str = Field(min_length=1, max_length=20000)
+    # Optional extra instruction appended to the prompt (e.g. "focus on auth errors only")
+    requirement: str = Field(default="", max_length=2000)
 
 
 class SuggestedClassification(BaseModel):

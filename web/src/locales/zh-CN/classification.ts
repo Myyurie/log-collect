@@ -85,6 +85,7 @@ export default {
 			tip: '粘贴一段日志内容，AI 会结合当前项目的规则引擎配置，按日志里出现的类型给出分类建议（含匹配正则、级别与优先级）。确认后勾选要创建的分类即可。',
 			placeholder:
 				'在此粘贴日志内容，例如：\n2026-09-27 10:12:33 INFO [order] created id=1024\n2026-09-27 10:12:34 ERROR [order] connection refused to mysql://db:3306',
+			requirementPlaceholder: '额外要求（选填）：告诉 AI 需要重点关注的分类方向，会附加到提示词中',
 			analyzing: 'AI 分析中…',
 			submit: '提交分析',
 			count: '建议 {n} 条，已选 {m} 条',

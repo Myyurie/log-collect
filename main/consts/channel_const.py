@@ -8,6 +8,8 @@ then register its display info here. Registered types without an entry fall back
 SYSTEM_CHANNEL_TYPES: dict[str, dict[str, str]] = {
     "email": {"label": "Email", "desc": "SMTP email notification", "icon": "Message"},
     "feishu": {"label": "Feishu", "desc": "Feishu custom bot", "icon": "Promotion"},
+    "dingtalk": {"label": "DingTalk", "desc": "DingTalk custom bot", "icon": "ChatDotRound"},
+    "wecom": {"label": "WeCom", "desc": "WeCom group bot", "icon": "ChatLineRound"},
     "discord": {"label": "Discord", "desc": "Discord channel webhook", "icon": "ChatDotRound"},
     "slack": {"label": "Slack", "desc": "Slack incoming webhook", "icon": "ChatLineRound"},
     "mattermost": {"label": "Mattermost", "desc": "Mattermost incoming webhook", "icon": "ChatSquare"},

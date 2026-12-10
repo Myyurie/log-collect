@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Copyright 2026 Myyurie (https://github.com/Myyurie)
 defineOptions({ name: "LogRecordList" })
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import FilterBar from '@/components/FilterBar/index.vue'
@@ -10,6 +10,7 @@ import { useActivatedRefresh } from '@/composables/useActivatedRefresh'
 import { getProjectOptions } from '@/api/project'
 import { getLogList, type LogRecordItem } from '@/api/logRecord'
 import Detail from './detail.vue'
+import IntegratedView from './integrated-view.vue'
 
 function pad(n: number): string {
 	return String(n).padStart(2, '0')
@@ -32,6 +33,7 @@ const level = ref('')
 const timeRange = ref<[string | null, string | null]>([null, null])
 const filename = ref('')
 const content = ref('')
+const contentRegex = ref(false)
 
 const LEVELS = [
 	{ value: 'debug', label: 'debug' },
@@ -65,6 +67,7 @@ async function fetchList() {
 			level: level.value || undefined,
 			filename: filename.value.trim() || undefined,
 			content: content.value.trim() || undefined,
+			content_regex: contentRegex.value || undefined,
 			...timeParams()
 		})
 		rows.value = res.data.items ?? []
@@ -101,6 +104,7 @@ function resetSearch() {
 	timeRange.value = [null, null]
 	filename.value = ''
 	content.value = ''
+	contentRegex.value = false
 	page.value = 1
 	fetchList()
 }
@@ -144,6 +148,21 @@ function openDetail(row: LogRecordItem) {
 	detailData.visible = true
 }
 
+// ========== Integrated view: reuse the current filters ==========
+const integratedVisible = ref(false)
+const integratedFilters = computed(() => ({
+	project_id: projectId.value || undefined,
+	level: level.value || undefined,
+	filename: filename.value.trim() || undefined,
+	content: content.value.trim() || undefined,
+	content_regex: contentRegex.value || undefined,
+	...timeParams()
+}))
+
+function openIntegrated() {
+	integratedVisible.value = true
+}
+
 function fmtTime(value: string | null): string {
 	if (!value) return '—'
 	return value.replace('T', ' ').slice(0, 19)
@@ -168,6 +187,10 @@ function levelTagType(lv: string): 'info' | 'warning' | 'danger' | 'success' {
 
 				<div class="card-tools">
 					<div class="toolbar-right">
+						<el-button class="integrated-btn" @click="openIntegrated">
+							<el-icon><Menu /></el-icon>
+							<span>{{ t('log.list.integratedBtn') }}</span>
+						</el-button>
 						<el-tooltip :content="t('common.refresh')" placement="top">
 							<el-button circle @click="fetchList">
 								<el-icon><Refresh /></el-icon>
@@ -224,13 +247,23 @@ function levelTagType(lv: string): 'info' | 'warning' | 'danger' | 'success' {
 				</el-input>
 				<el-input
 					v-model="content"
-					:placeholder="t('log.list.contentPlaceholder')"
-					class="search-input"
+					:placeholder="contentRegex ? t('log.list.contentRegexPlaceholder') : t('log.list.contentPlaceholder')"
+					class="search-input content-search"
 					clearable
 					@keyup.enter="doSearch"
 					@clear="doSearch"
 				>
 					<template #suffix>
+						<el-tooltip :content="t('log.list.contentRegexHint')" placement="top">
+							<button
+								class="regex-toggle-inside"
+								:class="{ on: contentRegex }"
+								type="button"
+								@click.stop="contentRegex = !contentRegex; doSearch()"
+							>
+								.*
+							</button>
+						</el-tooltip>
 						<el-button class="search-btn" type="primary" @click="doSearch">
 							<el-icon><Search /></el-icon>
 						</el-button>
@@ -308,6 +341,8 @@ function levelTagType(lv: string): 'info' | 'warning' | 'danger' | 'success' {
 			:record-id="detailData.recordId"
 			:project-name="detailData.projectName"
 		/>
+
+		<IntegratedView v-model="integratedVisible" :filters="integratedFilters" />
 	</div>
 </template>
 
@@ -332,5 +367,53 @@ function levelTagType(lv: string): 'info' | 'warning' | 'danger' | 'success' {
 
 .content-preview {
 	color: var(--text-body);
+}
+
+/* Compact regex toggle living inside the content search input (left of the search button) */
+.content-search :deep(.el-input__suffix-inner) {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.regex-toggle-inside {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 24px;
+	min-width: 26px;
+	padding: 0 5px;
+	border: 1px solid var(--line-field);
+	border-radius: var(--radius-sm);
+	background: var(--bg-card);
+	color: var(--text-muted);
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+	transition:
+		background 0.15s ease,
+		color 0.15s ease,
+		box-shadow 0.15s ease;
+
+	&:active {
+		transform: translateY(1px) scale(0.96);
+	}
+
+	&.on {
+		background: var(--primary-light);
+		color: var(--primary-color);
+		border-color: var(--primary-border);
+		box-shadow: inset 0 2px 3px rgba(61, 140, 255, 0.18);
+	}
+}
+
+.integrated-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+
+	span {
+		font-size: 13px;
+	}
 }
 </style>
