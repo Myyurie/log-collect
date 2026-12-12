@@ -6,19 +6,22 @@
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en'
 import zhCN from '@/locales/zh-CN'
+import ja from '@/locales/ja'
 import cache from '@/utils/cache'
 
-export type AppLocale = 'zh-CN' | 'en'
+export type AppLocale = 'zh-CN' | 'en' | 'ja'
 
 export const SUPPORTED_LOCALES: { value: AppLocale }[] = [
 	{ value: 'zh-CN' },
-	{ value: 'en' }
+	{ value: 'en' },
+	{ value: 'ja' }
 ]
 
 export function normalizeLocale(raw: string | null | undefined): AppLocale {
 	if (!raw) return 'en'
 	const v = raw.toLowerCase()
 	if (v.startsWith('zh')) return 'zh-CN'
+	if (v.startsWith('ja')) return 'ja'
 	if (v.startsWith('en')) return 'en'
 	return 'en'
 }
@@ -33,7 +36,7 @@ export const i18n = createI18n({
 	flatJson: true,
 	locale: initial,
 	fallbackLocale: 'en',
-	messages: { 'zh-CN': zhCN, en }
+	messages: { 'zh-CN': zhCN, en, ja }
 })
 
 /** Current locale (reactive) */

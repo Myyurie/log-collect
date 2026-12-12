@@ -138,6 +138,22 @@ onBeforeUnmount(() => {
 				</button>
 			</div>
 		</TabScroll>
+
+		<!-- Star link pinned to the top-right; English text intentionally not translated -->
+		<a
+			class="star-link"
+			href="https://github.com/Myyurie/log-collect"
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			<svg class="star-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+				<path
+					d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9L12 2.5z"
+					fill="currentColor"
+				/>
+			</svg>
+			<span>Star for me</span>
+		</a>
 	</div>
 
 	<!-- Context menu is teleported to body to avoid being clipped by the tab bar's overflow -->
@@ -180,6 +196,43 @@ onBeforeUnmount(() => {
 .page-tabs-scroll {
 	flex: 1;
 	min-width: 0;
+}
+
+/* Top-right star link: English label, deliberately not i18n */
+.star-link {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-left: 12px;
+	padding: 5px 11px;
+	border-radius: 8px;
+	background: var(--bg-card);
+	box-shadow: inset 0 0 0 1px var(--line-tab);
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-tab);
+	text-decoration: none;
+	white-space: nowrap;
+	transition:
+		color 0.18s,
+		background 0.18s,
+		box-shadow 0.18s,
+		transform 0.08s;
+
+	&:hover {
+		color: var(--el-color-warning);
+		background: var(--primary-fill-soft);
+		box-shadow: inset 0 0 0 1px var(--primary-border);
+	}
+
+	&:active {
+		transform: scale(0.97);
+	}
+}
+
+.star-icon {
+	color: var(--el-color-warning);
 }
 
 .page-tab {

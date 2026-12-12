@@ -31,12 +31,13 @@ class Cache {
 	getLanguage = (): string => {
 		const stored = Storage.getItem(CacheKey.LangKey)
 		if (stored) return stored
-		// First visit: match the browser's system language. zh* -> Chinese, en* -> English;
+		// First visit: match the browser's system language. zh* -> Chinese, ja* -> Japanese, en* -> English;
 		// if none of the supported languages match, fall back to English.
 		const langs = navigator.languages?.length ? navigator.languages : [navigator.language]
 		for (const lang of langs) {
 			const v = (lang || '').toLowerCase()
 			if (v.startsWith('zh')) return 'zh-CN'
+			if (v.startsWith('ja')) return 'ja'
 			if (v.startsWith('en')) return 'en'
 		}
 		return 'en'

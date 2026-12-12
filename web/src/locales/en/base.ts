@@ -82,6 +82,7 @@ export default {
 		passwordChanged: 'Password changed. Please sign in again.',
 		languageZh: '简体中文',
 		languageEn: 'English',
+		languageJa: '日本語',
 		themeLight: 'Light Mode',
 		themeDark: 'Dark Mode'
 	},

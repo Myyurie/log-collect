@@ -41,7 +41,16 @@ const themeLabel = computed(() =>
 )
 
 function changeLocale(value: string | number | boolean | Record<string, unknown> | undefined) {
-	applyLocale(value === 'en' ? 'en' : 'zh-CN')
+	switch (value) {
+		case 'en':
+			applyLocale('en')
+			break
+		case 'ja':
+			applyLocale('ja')
+			break
+		default:
+			applyLocale('zh-CN')
+	}
 }
 
 function onLangMenuVisible(visible: boolean) {
@@ -105,6 +114,9 @@ function onPasswordChanged() {
 							</el-dropdown-item>
 							<el-dropdown-item command="en" :disabled="locale === 'en'">
 								{{ t('user.languageEn') }}
+							</el-dropdown-item>
+							<el-dropdown-item command="ja" :disabled="locale === 'ja'">
+								{{ t('user.languageJa') }}
 							</el-dropdown-item>
 						</el-dropdown-menu>
 					</template>

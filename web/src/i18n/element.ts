@@ -9,10 +9,12 @@ import { reactive, type App } from 'vue'
 import { provideGlobalConfig } from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn.mjs'
 import en from 'element-plus/es/locale/lang/en.mjs'
+import ja from 'element-plus/es/locale/lang/ja.mjs'
 import cache from '@/utils/cache'
 import { currentLocale, setI18nLocale, type AppLocale } from './index'
 
 function elementLocale(locale: AppLocale) {
+	if (locale === 'ja') return ja
 	return locale === 'en' ? en : zhCn
 }
 

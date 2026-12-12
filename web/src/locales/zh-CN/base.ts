@@ -82,6 +82,7 @@ export default {
 		passwordChanged: '密码已修改，请重新登录',
 		languageZh: '简体中文',
 		languageEn: 'English',
+		languageJa: '日本語',
 		themeLight: '明亮模式',
 		themeDark: '暗黑模式'
 	},

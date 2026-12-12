@@ -1,0 +1,65 @@
+// Copyright 2026 Myyurie (https://github.com/Myyurie)
+export default {
+	llm: {
+		provider: {
+			title: 'AI プロバイダー',
+			total: '合計 {total} 件',
+			create: '新規プロバイダー',
+			searchPlaceholder: 'プロバイダー名 / API 形式を検索',
+			name: 'プロバイダー名',
+			active: '有効',
+			baseUrl: 'API ベース URL',
+			currentModel: '現在のモデル',
+			notSelected: '未選択',
+			createdAt: '作成日時',
+			operation: '操作',
+			edit: '編集',
+			delete: '削除',
+			restore: '復元',
+			empty: 'プロバイダーはまだありません。右上のボタンをクリックして作成してください。',
+			saveSuccess: '保存しました',
+			createSuccess: '作成しました',
+			switchSuccess: '切り替えました',
+			deleteTitle: '削除の確認',
+			deleteConfirm: 'プロバイダー「{name}」を削除しますか？AI 分析で使用できなくなります。',
+			deleted: '削除しました',
+			restored: '「{name}」を復元しました'
+		},
+		providerSet: {
+			name: 'プロバイダー名',
+			avatar: 'LLM',
+			editTitle: 'モデルプロバイダーを編集',
+			createTitle: '新規モデルプロバイダー',
+			subtitle: 'ログの AI 分析に使用します。有効にできるプロバイダーは同時に1つだけです',
+			namePlaceholder: '例：本番 Claude',
+			apiFormat: 'API 形式',
+			baseUrl: 'API ベース URL',
+			apiKey: 'API キー',
+			model: 'モデル',
+			modelHint: 'モデルカードをクリックして選択してください。URL またはキーを変更した後は再取得してください',
+			fetchModels: 'モデルを取得',
+			noModels: 'モデルはまだありません。「モデルを取得」をクリックしてこのプロバイダーから読み込んでください',
+			manualPlaceholder: 'API がモデル一覧に対応していない場合は、モデル ID を手動で入力してください',
+			add: '追加',
+			selectedModel: '選択中のモデル：{model}',
+			noModelHint: 'モデルを選択しないとプロバイダーを有効にできません',
+			save: '保存',
+			createConfirm: '作成',
+			nameRequired: 'プロバイダー名を入力してください',
+			nameLength: '1～64文字',
+			apiFormatRequired: 'API 形式を選択してください',
+			baseUrlRequired: 'API ベース URL を入力してください',
+			apiKeyRequired: 'API キーを入力してください',
+			apiKeyKeepHint: '空欄の場合は保存済みのキーを保持します',
+			apiKeySecureHint: 'API キーは暗号化して保存されるため、漏えいの心配はありません',
+			apiKeyMaskedHint: '保存済みのキーは一部のみ表示されます。置き換えるには欄をクリアして再入力してください。',
+			modelsFetched: '{count} 件のモデルを取得しました',
+			formatDesc: {
+				anthropic_messages: 'Claude 公式 /v1/messages API',
+				openai_chat_completions: 'OpenAI および互換サービス（DeepSeek、Qwen、vLLM など）',
+				openai_responses: 'OpenAI の新しい /responses API',
+				google_gemini: 'Gemini generateContent API'
+			}
+		}
+	}
+}
