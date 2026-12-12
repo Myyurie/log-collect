@@ -6,7 +6,7 @@
 # Built uniformly by docker/compose.yaml; normally not run manually:
 #   docker compose build docker-api
 
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 WORKDIR /app
 
