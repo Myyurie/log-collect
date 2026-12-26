@@ -88,9 +88,10 @@ async function fetchProjects() {
 	}
 }
 
-/** project_id -> project name; if not found in the dropdown options (permission narrowed / deleted), fall back to showing the id */
-function projectName(id: string): string {
-	return projects.value.find(p => p.id === id)?.name ?? id
+/** Project display name comes from the backend per row (always current, even for newly-created projects);
+    falls back to the id if the project was deleted. */
+function projectName(id: string, name?: string | null): string {
+	return name || id
 }
 
 function doSearch() {
@@ -144,7 +145,7 @@ const detailData = reactive({
 
 function openDetail(row: LogRecordItem) {
 	detailData.recordId = row.id
-	detailData.projectName = projectName(row.project_id)
+	detailData.projectName = projectName(row.project_id, row.project_name)
 	detailData.visible = true
 }
 
@@ -293,7 +294,7 @@ function levelTagType(lv: string): 'info' | 'warning' | 'danger' | 'success' {
 					</el-table-column>
 					<el-table-column :label="t('log.list.colProject')" min-width="140" show-overflow-tooltip>
 						<template #default="{ row }">
-							{{ projectName(row.project_id) }}
+							{{ projectName(row.project_id, row.project_name) }}
 						</template>
 					</el-table-column>
 					<el-table-column

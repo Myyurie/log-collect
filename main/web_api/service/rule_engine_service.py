@@ -24,6 +24,8 @@ def to_out(rule: RuleEngine) -> dict:
             "name",
             "filename_pattern",
             "split_pattern",
+            "smart_date_enabled",
+            "path_date_format",
             "timezone",
             "default_level",
             "priority",

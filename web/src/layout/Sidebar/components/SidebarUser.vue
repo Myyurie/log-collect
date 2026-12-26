@@ -212,6 +212,8 @@ function onPasswordChanged() {
 	cursor: pointer;
 	transition: background 0.15s ease, color 0.15s ease;
 	text-align: left;
+	/* Kill the UA focus ring (white on dark color-scheme); the hover background stands in for it */
+	outline: none;
 
 	.el-icon {
 		font-size: 15px;

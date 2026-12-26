@@ -4,6 +4,8 @@ import request from '@/utils/request'
 export interface LogRecordItem {
 	id: string
 	project_id: string
+	/** Project display name resolved by the backend (may be null if the project was deleted) */
+	project_name: string | null
 	file_id: string
 	rule_id: string | null
 	classification_id: string | null

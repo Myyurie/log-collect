@@ -82,6 +82,14 @@ def unsupported_directives(fmt: str) -> list[str]:
     return [t for t in _TOKEN_RE.findall(fmt) if t.startswith("%") and t not in _DIRECTIVES]
 
 
+_DATE_DIRECTIVES = ("%Y", "%y", "%m", "%d", "%b", "%B", "%a", "%A", "%j")
+
+
+def has_date_directive(fmt: str) -> bool:
+    """Whether the format carries any calendar-date directive (as opposed to time-only)."""
+    return any(d in fmt for d in _DATE_DIRECTIVES)
+
+
 def format_to_regex(fmt: str) -> str:
     """Single strptime format -> extraction regex with 1 capture group.
 

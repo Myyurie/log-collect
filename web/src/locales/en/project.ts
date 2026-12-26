@@ -94,6 +94,11 @@ export default {
 			dateFormatsHint:
 				'You can add your own format. Selected formats are tried in order; if empty or nothing matches, the collection time is used. Examples (hover to see the format):',
 			dateFormatsPlaceholder: 'Pick or type a format and press Enter, e.g. %H:%M:%S %Y-%m-%d',
+			smartDate: 'Smart Date Detection',
+			smartDateTip: 'Detect from path / filename',
+			dateFormatsTip: 'Matched against the log content',
+			pathDateFormat: 'Path Date Format (optional)',
+			pathDateFormatPlaceholder: 'e.g. %Y/%m/%d matches /2026/12/02.log',
 			defaultLevel: 'Default Level',
 			defaultLevelPlaceholder: 'Optional',
 			defaultRuleName: 'Default Rule',

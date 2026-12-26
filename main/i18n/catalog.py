@@ -566,6 +566,7 @@ MESSAGES: dict[str, dict[str, str]] = {
     "analysis.failed.cancelled": {"zh-CN": "分析已被取消", "en": "Analysis was cancelled",
         "ja": "分析はキャンセルされました",
     },
+    "analysis.failed.group_attribution_failed": {"zh-CN": "（AI 归因超时或失败，请重试该组）", "en": "(AI attribution timed out or failed; please retry this group)", "ja": "（AI 帰属分析がタイムアウトまたは失敗しました。このグループを再試行してください）"},
     "analysis.failed.admin_missing": {"zh-CN": "发起分析的管理员不存在", "en": "The administrator who started the analysis does not exist",
         "ja": "分析を開始した管理者が存在しません",
     },

@@ -16,7 +16,7 @@ from utils.common import next_version
 from web_api.crud.base import CRUDBase
 
 # UInt8 columns must store 0/1, a bool cannot be inserted directly
-_BOOL_FIELDS = ("enabled",)
+_BOOL_FIELDS = ("enabled", "smart_date_enabled")
 
 
 class RuleEngineCRUD(CRUDBase[RuleEngine]):
@@ -64,6 +64,8 @@ class RuleEngineCRUD(CRUDBase[RuleEngine]):
             "filename_pattern": obj.filename_pattern,
             "split_pattern": obj.split_pattern,
             "date_formats": obj.date_formats,
+            "smart_date_enabled": obj.smart_date_enabled,
+            "path_date_format": obj.path_date_format,
             "timezone": obj.timezone,
             "default_level": obj.default_level,
             "priority": obj.priority,

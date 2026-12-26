@@ -79,6 +79,10 @@ _COLUMN_PATCHES: list[tuple[str, str, str, str]] = [
     ("rule_engine", "date_formats", "ADD", "Nullable(String)"),
     # Notification config enabled/disabled: independent of enabled (the deletion flag); old configs default to enabled
     ("notification_config", "active", "ADD", "UInt8 DEFAULT 1"),
+    # Smart date-from-filename toggle (0/1); old rules default to off
+    ("rule_engine", "smart_date_enabled", "ADD", "UInt8 DEFAULT 0"),
+    # Custom path date format (strptime); only used when smart date is off
+    ("rule_engine", "path_date_format", "ADD", "Nullable(String)"),
 ]
 
 

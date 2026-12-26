@@ -203,7 +203,7 @@ onBeforeUnmount(() => window.removeEventListener('storage', onStorage))
 
 		<!-- Collapsed hover: floating panel, takes no layout space, excludes SidebarTop -->
 		<Transition name="peek">
-			<aside v-if="collapsed && peeking" class="floating-sidebar" @mouseleave="unpeekSidebar" @click="unpeekSidebar">
+			<aside v-if="collapsed && peeking" class="floating-sidebar" @mouseleave="unpeekSidebar">
 				<SidebarMenu :menus="menus" :collapsed="false" />
 				<SidebarUser :user="user" :collapsed="false" />
 			</aside>

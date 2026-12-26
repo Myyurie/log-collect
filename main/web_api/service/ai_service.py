@@ -11,6 +11,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from core.database import SessionLocal
+from core.config import settings
 from core.llm import get_client
 from core.llm.base import LLMError
 from utils.logger import get_logger
@@ -59,7 +60,12 @@ def _chat(messages: list[dict], system: str) -> str:
         raise WebAPIError("error.ai.model_missing")
 
     try:
-        return get_client(provider).chat(messages, system=system)
+        return get_client(provider).chat(
+            messages,
+            system=system,
+            max_tokens=settings.llm_max_tokens,
+            timeout=settings.llm_request_timeout,
+        )
     except LLMError as exc:
         logger.warning("AI call failed provider=%s: %s", provider.name, exc)
         raise WebAPIError("error.llm.api_call_failed", error=str(exc)) from exc

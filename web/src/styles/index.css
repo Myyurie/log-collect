@@ -134,6 +134,12 @@ html.dark {
 	--bg-header-tint: #1b222c;
 	--bg-table-head: #1d2531;
 	--bg-table-striped: #191f28;
+	/* EP popper/dropdown/select overlay surfaces: align with the blue-tinted dark tokens above
+	   instead of EP's default neutral near-black (#1d1e1f / #414243) */
+	--el-bg-color-overlay: var(--bg-elevated);
+	--el-border-color-light: var(--line-card);
+	--el-box-shadow-light: var(--shadow-raised);
+	--el-text-color-regular: var(--text-body);
 	--text-page: #c8d1de;
 	--text-tab: #9aa7b8;
 	--text-menu: #a9b5c6;
@@ -157,6 +163,20 @@ html.dark {
 	--shadow-control: 0 3px 8px rgba(47, 111, 214, 0.35);
 	--shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
 	--shadow-raised: 0 2px 8px rgba(0, 0, 0, 0.4), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* Dark tooltips: EP's default is a black bubble; align it with the project's light surface so
+   hovering any el-tooltip (sidebar buttons, refresh, etc.) shows a themed card instead of a black box. */
+.el-popper.is-dark {
+	--el-popper-bg-color-dark: var(--bg-elevated);
+	color: var(--text-body);
+	border-color: var(--line-card);
+	box-shadow: var(--shadow-raised);
+}
+
+.el-popper.is-dark > .el-popper__arrow::before {
+	background: var(--bg-elevated);
+	border-color: var(--line-card);
 }
 
 /* In dark mode, multi-select dropdown / input tags: EP's default background is the same as the input, nearly no border.

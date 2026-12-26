@@ -161,7 +161,7 @@ def _handle_change(db: Session, project_id: str, path: str) -> None:
     records: list[dict] = []
     total = 0
     for entry in entries:
-        ts, entry = parser.parse_timestamp(entry, rule, filename)
+        ts, entry = parser.parse_timestamp(entry, rule, filename, path)
         # After splitting it may be a pure separator line/whitespace (an intermediate state of multi-write appends); no body, not ingested
         if not entry.strip():
             continue

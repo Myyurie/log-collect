@@ -4,7 +4,7 @@
 import re
 from datetime import datetime
 
-from core.date_format_map import build_pattern, effective_formats
+from core.date_format_map import build_pattern, effective_formats, has_date_directive
 from models.rule_engine import RuleEngine
 
 
@@ -112,7 +112,7 @@ def _clamp_year(ts: datetime) -> datetime:
 
 
 def parse_timestamp(
-    entry: str, rule: RuleEngine, filename: str | None = None
+    entry: str, rule: RuleEngine, filename: str | None = None, path: str | None = None
 ) -> tuple[datetime, str]:
     """Extract the time from the log body; returns (time, content).
 
@@ -121,20 +121,130 @@ def parse_timestamp(
     If no date is matched, fall back to the current time with the body unchanged.
 
     An empty date_formats on the rule = do not parse the log time; use the collection time directly.
+
+    Path-based date (smart / custom) only kicks in when the body does NOT yield a full date:
+    - smart_date_enabled: infer the date from the file path/filename (built-in formats)
+    - path_date_format (when smart is off): extract the date from the whole path with that strptime format
+    The time part still comes from the body (time-only formats); if the body has no time, use the current time.
     """
+    now = datetime.now()
     formats = effective_formats(rule.date_formats_list)
+    path_date_on = bool(rule.smart_date_enabled) or bool((rule.path_date_format or "").strip())
+
+    # 1) Body: prefer a full date (date-bearing format) — always wins over the path.
+    body_formats = [f for f in formats if has_date_directive(f)]
+    if body_formats:
+        ts = _match_body(entry, body_formats)
+        if ts is not None:
+            return ts, entry
+
+    # 2) Body has no full date: try to build one from the path date + body time.
+    if path_date_on:
+        date = _date_from_path(path or filename or "", rule)
+        if date is not None:
+            body_time = _match_body(entry, [f for f in formats if not has_date_directive(f)])
+            if body_time is not None:
+                return date.replace(
+                    hour=body_time.hour,
+                    minute=body_time.minute,
+                    second=body_time.second,
+                    microsecond=body_time.microsecond,
+                ), entry
+            # Date from path, no time in the body -> current time
+            return date.replace(hour=now.hour, minute=now.minute, second=now.second, microsecond=now.microsecond), entry
+
+    # 3) No full-body date and no path date: fall back to the current time (body unchanged).
+    return now, entry
+
+
+def _match_body(entry: str, formats: list[str]) -> datetime | None:
+    """Search the body for a timestamp matching any of the given formats."""
+    if not formats:
+        return None
     pattern, _skipped = build_pattern(formats)
     if not pattern:
-        return datetime.now(), entry
-
+        return None
     try:
         m = re.search(pattern, entry)
     except re.error:
-        return datetime.now(), entry
+        return None
     if not m:
-        return datetime.now(), entry
+        return None
+    return _parse_with_formats(m.group(1), formats)
 
-    ts = _parse_with_formats(m.group(1), formats)
-    if ts is None:
-        return datetime.now(), entry
-    return ts, entry
+
+# Built-in date formats tried from the path (right to left); most specific first.
+_SMART_DATE_FORMATS = (
+    "%Y-%m-%d", "%Y%m%d", "%Y_%m_%d", "%Y.%m.%d", "%Y/%m/%d",
+    "%y%m%d", "%y-%m-%d", "%d-%m-%Y", "%m-%d-%Y",
+)
+
+
+def _date_from_path(path: str, rule: RuleEngine) -> datetime | None:
+    """Extract a date from the file path per the rule's smart/custom setting; None when not found."""
+    if not path:
+        return None
+    custom = (rule.path_date_format or "").strip()
+    if rule.smart_date_enabled:
+        for fmt in _SMART_DATE_FORMATS:
+            date = _parse_path_date(path, fmt)
+            if date is not None:
+                return date
+    elif custom:
+        date = _parse_path_date(path, custom)
+        if date is not None:
+            return date
+    return None
+
+
+def _parse_path_date(path: str, fmt: str) -> datetime | None:
+    """Try to parse a date from the normalized path using a strptime format.
+
+    First tries the path as-is (separators preserved, e.g. `/2026/12/06/app.log` with `%Y/%m/%d`).
+    If that fails and the format has no literal separators (e.g. `%Y%m%d`), also tries the
+    digit-squashed candidate (pure-digit path segments + the basename's leading digit run) so a
+    date split across folders like `/202612/02.log` still matches.
+    """
+    from core.date_format_map import format_to_regex
+
+    normalized = path.replace("\\", "/")
+    try:
+        regex = format_to_regex(fmt)
+    except ValueError:
+        return None
+
+    # For separator-less formats (e.g. `%Y%m%d`) the squashed-digits candidate is more reliable than the
+    # raw path: `%m`/`%d` accept single digits, so matching the raw path could mis-slice `202612/02` as 2026-01-02.
+    # Try squash first for pure-directive formats, then the raw path.
+    candidates = [normalized]
+    squashed = _squash_digits(normalized) if ("%Y" in fmt or "%y" in fmt) else ""
+    if squashed:
+        pure_directives = not re.sub(r"%[A-Za-z]", "", fmt).strip()
+        candidates = [squashed, normalized] if pure_directives else [normalized, squashed]
+
+    for text in candidates:
+        try:
+            m = re.search(regex, text)
+        except re.error:
+            return None
+        if not m:
+            continue
+        try:
+            ts = datetime.strptime(m.group(1), fmt)
+        except ValueError:
+            continue
+        return _clamp_year(ts)
+    return None
+
+
+def _squash_digits(normalized: str) -> str:
+    """Concatenate pure-digit path segments + the basename's leading digit run.
+
+    e.g. `/log/202612/02.log` -> `20261202`; `/2026/12/06/app.log` -> `20261206`.
+    """
+    parts = normalized.split("/")
+    pieces = [seg for seg in parts[:-1] if seg.isdigit()]
+    base_match = re.match(r"\d+", parts[-1]) if parts else None
+    if base_match:
+        pieces.append(base_match.group(0))
+    return "".join(pieces)

@@ -13,8 +13,17 @@ from models.admin import Admin
 from models.log_record import LogRecord
 
 from web_api.crud.log_record_crud import PREVIEW_LEN, get as crud_get, list_records
+from web_api.crud.overview_crud import project_names
 from web_api.service import admin_service
 from web_api.utils.errors import NotFoundError
+
+
+def _project_name_map(db: Session, rows: list[LogRecord]) -> dict[str, str]:
+    """Batch lookup project_id -> project name for the rows (one query, no per-row lookup)."""
+    ids = {r.project_id for r in rows if r.project_id}
+    if not ids:
+        return {}
+    return project_names(db, project_ids=ids)
 
 
 def list_logs(
@@ -48,7 +57,8 @@ def list_logs(
         content=content,
         content_regex=content_regex,
     )
-    return [to_out(r) for r in rows], total
+    names = _project_name_map(db, rows)
+    return [to_out(r, project_name=names.get(r.project_id)) for r in rows], total
 
 
 def get(db: Session, record_id: str) -> LogRecord:
@@ -66,14 +76,18 @@ def get_visible(db: Session, admin: Admin, record_id: str) -> LogRecord:
 
 
 
-def to_out(row: LogRecord, *, truncate: bool = True) -> dict:
-    """ORM -> output dict. When truncate=True, content is kept only as a preview."""
+def to_out(row: LogRecord, *, truncate: bool = True, project_name: str | None = None) -> dict:
+    """ORM -> output dict. When truncate=True, content is kept only as a preview.
+
+    project_name is the resolved project display name (join-free: fetched in batch by the caller).
+    """
     content = row.content or ""
     if truncate and len(content) > PREVIEW_LEN:
         content = content[:PREVIEW_LEN]
     return {
         "id": row.id,
         "project_id": row.project_id,
+        "project_name": project_name,
         "file_id": row.file_id,
         "rule_id": row.rule_id,
         "classification_id": row.classification_id,
@@ -129,7 +143,8 @@ def list_integrated(
         content_regex=content_regex,
     )
     rows = sorted(rows, key=lambda r: (r.timestamp, r.id))
-    items = [to_out(r, truncate=False) for r in rows]
+    names = _project_name_map(db, rows)
+    items = [to_out(r, truncate=False, project_name=names.get(r.project_id)) for r in rows]
     files = sorted({r.filename for r in rows if r.filename})
     return {
         "total": total,

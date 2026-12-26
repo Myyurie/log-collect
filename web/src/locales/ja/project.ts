@@ -94,6 +94,11 @@ export default {
 			dateFormatsHint:
 				'独自の形式を追加できます。選択した形式は順番に試され、空またはどれも一致しない場合は収集時刻が使用されます。例（ホバーで形式を表示）：',
 			dateFormatsPlaceholder: '形式を選択または入力してEnterを押してください。例：%H:%M:%S %Y-%m-%d',
+			smartDate: 'スマート日付認識',
+			smartDateTip: 'パス/ファイル名から自動認識',
+			dateFormatsTip: 'ログ内容から照合',
+			pathDateFormat: 'パス日付フォーマット（任意）',
+			pathDateFormatPlaceholder: '例：%Y/%m/%d は /2026/12/02.log に一致',
 			defaultLevel: 'デフォルトレベル',
 			defaultLevelPlaceholder: '任意',
 			defaultRuleName: 'デフォルトルール',

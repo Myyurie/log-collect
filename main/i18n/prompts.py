@@ -156,6 +156,17 @@ Output strictly one JSON object, no wrapping explanation or markdown fences:
 {"cause": "...", "solution": "..."}
 """
 
+_DETAIL_BATCH = r"""You are a senior log troubleshooting expert. You get several issue groups at once; each has an id, a common feature, a log count, and one representative log. For EACH group reply in {output_language} with:
+- cause: root-cause analysis, in Markdown source (lists, bold, inline code, code blocks are fine)
+- solution: actionable fix steps, in Markdown source (steps, commands, code blocks are fine)
+
+Be concrete about likely code locations / dependencies / configuration; avoid generic advice.
+Keep every field reasonably concise (a few sentences / a short list — not an essay).
+
+Output strictly one JSON object, no wrapping explanation or markdown fences:
+{"items": [{"group_no": 1, "cause": "...", "solution": "..."}, ...]}
+Every input group id must appear exactly once in `items`."""
+
 # Prompt template copied to AI coding tools (Claude Code / Codex, etc.)
 _AGENT = """Locate and modify the code to fix this issue directly, and run verification commands when needed. Do not just give suggestions.
 
@@ -178,6 +189,7 @@ PROMPTS: dict[str, str] = {
     "filename": _FILENAME,
     "feature": _FEATURE,
     "detail": _DETAIL,
+    "detail_batch": _DETAIL_BATCH,
     "agent": _AGENT,
 }
 

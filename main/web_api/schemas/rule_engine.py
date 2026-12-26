@@ -26,6 +26,10 @@ class RuleEnginePayload(BaseModel):
     # Date format list: the extraction regex is derived by the backend from the format, tried in order.
     # Empty list = all system default formats (equivalent to selecting all on the frontend).
     date_formats: list[str] = Field(default_factory=list, max_length=20)
+    # Smart date-from-filename: off by default. When on, missing body date is inferred from path/filename.
+    smart_date_enabled: bool = False
+    # Custom path-date format (strptime). Only effective when smart_date_enabled is off.
+    path_date_format: str | None = Field(default=None, max_length=64)
     timezone: str | None = Field(default=None, max_length=64)
     default_level: str | None = Field(default=None, max_length=32)
     priority: int = 0
@@ -55,6 +59,24 @@ class RuleEnginePayload(BaseModel):
                 )
         return value
 
+    @field_validator("path_date_format")
+    @classmethod
+    def _check_path_date_format(cls, value: str | None) -> str | None:
+        """Custom path date format: a valid date-bearing strptime format, or empty."""
+        if not value:
+            return None
+        value = value.strip()
+        if not value:
+            return None
+        if len(value) > 64:
+            raise ValueError(translate("error.validation.format_too_long", current_locale(), fmt=value))
+        missing = unsupported_directives(value)
+        if missing:
+            raise ValueError(
+                translate("error.validation.format_bad_directive", current_locale(), fmt=value, directives=", ".join(missing))
+            )
+        return value
+
     @field_validator("timezone")
     @classmethod
     def _check_timezone(cls, value: str | None) -> str | None:
@@ -81,6 +103,8 @@ class RuleEngineOut(BaseModel):
     filename_pattern: str | None = None
     split_pattern: str | None = None
     date_formats: list[str] = Field(default_factory=list)
+    smart_date_enabled: bool = False
+    path_date_format: str | None = None
     timezone: str | None = None
     default_level: str | None = None
     priority: int

@@ -42,6 +42,13 @@ class RuleEngine(AutoIDMixin, Base):
     # Empty/absent = use all system default formats (common_formats).
     date_formats = Column(Nullable(String))
 
+    # Smart date-from-filename toggle (UInt8 0/1). When on, if the log body has no full
+    # date, the date is inferred from the file path/filename (built-in formats).
+    smart_date_enabled = Column(UInt8, default=0)
+    # Optional custom date format (strptime) used to extract the date from the whole
+    # file path; only takes effect when smart_date_enabled is off and it is non-empty.
+    path_date_format = Column(Nullable(String))
+
     timezone = Column(Nullable(String))  # Log timezone, e.g. Asia/Shanghai
     default_level = Column(Nullable(String))  # Default level when the level cannot be determined, e.g. info
 

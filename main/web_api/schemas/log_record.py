@@ -14,6 +14,7 @@ class LogRecordOut(BaseModel):
 
     id: str
     project_id: str
+    project_name: str | None = None
     file_id: str
     rule_id: str | None = None
     classification_id: str | None = None

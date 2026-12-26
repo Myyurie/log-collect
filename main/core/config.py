@@ -62,6 +62,14 @@ class Settings(BaseSettings):
         default_factory=lambda: ["error", "exception", "fatal"]
     )
 
+    # ---------- LLM calls ----------
+    # Per-request read timeout (seconds) for model calls. Reasoner models can be slow; keep this above
+    # typical gateway limits so a single slow request does not get killed.
+    llm_request_timeout: int = 180
+    # Max tokens the model may generate per call. Reasoning models count thinking tokens toward this
+    # budget too, so it must leave room for both reasoning and the final body (too small -> "truncated").
+    llm_max_tokens: int = 16384
+
     # ---------- Alert notifications ----------
     notification_poll_interval: int = 30  # Polling interval of the notification detection thread (seconds)
     notification_send_timeout: int = 30  # Channel send timeout (seconds)

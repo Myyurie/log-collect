@@ -13,6 +13,7 @@ Filter conditions are persisted when the analysis is started; after a page refre
 import json
 import re
 import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
@@ -21,6 +22,8 @@ from consts.analysis_const import (
     ANALYSIS_STATUS_DONE,
     ANALYSIS_STATUS_FAILED,
     ANALYSIS_STATUS_RUNNING,
+    GROUP_BATCH_SIZE,
+    GROUP_BATCH_WORKERS,
     LOG_TEXT_LIMIT,
     MAX_ANALYSABLE_LOGS,
     MAX_GROUPS,
@@ -30,6 +33,7 @@ from consts.level_const import LEVEL_VALUES
 from i18n.catalog import DEFAULT_LOCALE, translate
 from i18n.context import current_locale, set_locale
 from i18n.prompts import get_prompt
+from core.config import settings
 from core.database import SessionLocal
 from core.llm import get_client
 from core.llm.base import LLMError
@@ -152,7 +156,12 @@ def preview(
 
 def _call_llm(client, messages: list[dict], system: str) -> str:
     try:
-        reply = client.chat(messages, system=system)
+        reply = client.chat(
+            messages,
+            system=system,
+            max_tokens=settings.llm_max_tokens,
+            timeout=settings.llm_request_timeout,
+        )
     except LLMError as exc:
         logger.warning("Analysis AI call failed: %s", exc)
         raise WebAPIError("error.llm.api_call_failed", error=str(exc)) from exc
@@ -310,13 +319,13 @@ def _group_logs(records: list, features: list[dict]) -> list[dict]:
 
 
 def _render_error(exc: WebAPIError) -> str:
-    """The background thread has no request language context; message keys are rendered in Chinese."""
+    """Render the message key in the current context locale (the background thread has set_locale from the origin)."""
     if not exc.is_key:
         return exc.message
     try:
         from i18n import translate
 
-        return translate(exc.message, "zh-CN", **exc.params)
+        return translate(exc.message, current_locale(), **exc.params)
     except Exception:  # noqa: BLE001 rendering failed; fall back to the key name
         return exc.message
 
@@ -394,11 +403,10 @@ def _run(report_id: str, flag: dict) -> None:
         row = report_crud.save(db, row, group_count=len(groups))
         _check_cancel(flag)
 
-        reports: list[dict] = []
+        # Build a per-group spec first so batches can be processed concurrently
+        specs = []
         for group_no, group in enumerate(groups, 1):
-            _check_cancel(flag)
             hits = group["values"]
-            # Keep each feature's name and extracted value; the frontend shows them on hover
             feature_items = [
                 {"name": f["name"], "value": value}
                 for f, value in zip(features, hits)
@@ -406,14 +414,41 @@ def _run(report_id: str, flag: dict) -> None:
             ]
             members = group["members"]
             representative = members[0]
-            detail = _analyze_group(
-                client,
-                feature_text_of(feature_items, locale),
-                members,
-                representative,
-                report_id,
-                group_no,
+            specs.append(
+                {
+                    "group_no": group_no,
+                    "feature_text": feature_text_of(feature_items, locale),
+                    "members": members,
+                    "representative": representative,
+                    "feature_items": feature_items,
+                }
             )
+
+        # Attribution in concurrent batches: each batch = one AI request over GROUP_BATCH_SIZE groups
+        detail_by_no: dict[int, dict] = {}
+        if specs:
+            batches = [
+                specs[i : i + GROUP_BATCH_SIZE]
+                for i in range(0, len(specs), GROUP_BATCH_SIZE)
+            ]
+            with ThreadPoolExecutor(max_workers=GROUP_BATCH_WORKERS) as pool:
+                futures = [
+                    pool.submit(_analyze_groups_batch, client, batch, report_id, locale)
+                    for batch in batches
+                ]
+                for future in as_completed(futures):
+                    _check_cancel(flag)
+                    detail_by_no.update(future.result())
+
+        _check_cancel(flag)
+
+        reports: list[dict] = []
+        for spec in specs:
+            group_no = spec["group_no"]
+            feature_items = spec["feature_items"]
+            members = spec["members"]
+            representative = spec["representative"]
+            detail = detail_by_no.get(group_no) or _fallback_detail(locale)
             # The summary is shown on the frontend as the first two lines of the group's representative log; the model no longer generates it
             reports.append(
                 {
@@ -513,28 +548,65 @@ def feature_text_of(feature_items: list[dict], locale: str = DEFAULT_LOCALE) -> 
     ) or empty
 
 
-def _analyze_group(
-    client, feature_text: str, members: list, representative, report_id: str = "", group_no: int = 0
-) -> dict:
-    # The user message uses the same phrasing as the system prompt for consistency
-    request_text = (
-        f"Common feature: {feature_text}\n"
-        f"Logs in this group: {len(members)}\n"
-        f"Representative log:\n{(representative.content or '')[:LOG_TEXT_LIMIT]}"
+def _fallback_detail(locale: str | None = None) -> dict:
+    """Attribution unavailable for a group (batch timed out / parse failed) -> show a retry hint, don't fail the report."""
+    return {"cause": translate("analysis.failed.group_attribution_failed", locale or current_locale()), "solution": ""}
+
+
+def _group_block(spec: dict) -> str:
+    """Render one group's spec as part of the batched user message."""
+    return (
+        f"### group_no {spec['group_no']}\n"
+        f"Common feature: {spec['feature_text']}\n"
+        f"Logs in this group: {len(spec['members'])}\n"
+        f"Representative log:\n{(spec['representative'].content or '')[:LOG_TEXT_LIMIT]}"
     )
-    detail = _call_llm(
-        client,
-        [{"role": "user", "content": request_text}],
-        system=get_prompt("detail"),
-    )
-    _log_llm(f"attribution analysis group {group_no}", report_id, request_text, detail)
-    data = _parse_json(detail)
-    if not isinstance(data, dict):
-        raise WebAPIError("error.llm.bad_analysis")
-    return {
-        "cause": str(data.get("cause") or "").strip()[:8000],
-        "solution": str(data.get("solution") or "").strip()[:8000],
-    }
+
+
+def _analyze_groups_batch(
+    client, batch: list[dict], report_id: str = "", locale: str | None = None
+) -> dict[int, dict]:
+    """Send one AI request covering a batch of groups; return {group_no: {cause, solution}}.
+
+    locale is passed explicitly because contextvars do not propagate into executor threads.
+    A batch failure (timeout / parse error) is contained here: every group in the batch falls back to a
+    retry hint, so one slow batch never fails the whole report.
+    """
+    request_text = "\n\n".join(_group_block(spec) for spec in batch)
+    group_nos = [spec["group_no"] for spec in batch]
+    try:
+        detail = _call_llm(
+            client,
+            [{"role": "user", "content": request_text}],
+            system=get_prompt("detail_batch", locale),
+        )
+        _log_llm(f"attribution analysis groups {group_nos}", report_id, request_text, detail)
+        data = _parse_json(detail)
+        if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+            raise WebAPIError("error.llm.bad_analysis")
+    except Exception as exc:  # noqa: BLE001 one batch failing must not fail the report
+        logger.warning("attribution batch failed groups=%s: %s", group_nos, exc)
+        return {no: _fallback_detail(locale) for no in group_nos}
+
+    wanted = set(group_nos)
+    out: dict[int, dict] = {}
+    for item in data["items"]:
+        if not isinstance(item, dict):
+            continue
+        try:
+            no = int(item.get("group_no"))
+        except (TypeError, ValueError):
+            continue
+        if no not in wanted or no in out:
+            continue
+        out[no] = {
+            "cause": str(item.get("cause") or "").strip()[:8000],
+            "solution": str(item.get("solution") or "").strip()[:8000],
+        }
+    # Any group the model forgot -> retry hint (keep the report usable)
+    for no in group_nos:
+        out.setdefault(no, _fallback_detail(locale))
+    return out
 
 
 # ==================== Public business ====================

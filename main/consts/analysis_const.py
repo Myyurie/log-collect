@@ -24,3 +24,7 @@ MAX_ANALYSABLE_LOGS = 10000
 MAX_GROUPS = 40
 # Body truncation length for a single log sent to the AI
 LOG_TEXT_LIMIT = 1200
+# Attribution: how many groups are packed into one AI request (one request returns a batched JSON)
+GROUP_BATCH_SIZE = 4
+# Attribution: how many batch requests run concurrently
+GROUP_BATCH_WORKERS = 3

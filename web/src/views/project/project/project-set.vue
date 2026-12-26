@@ -255,7 +255,15 @@
 						</div>
 
 						<div class="field span-2">
-							<el-form-item :label="t('project.set.dateFormats')">
+							<el-form-item>
+								<template #label>
+									<span class="label-row">
+										<span>{{ t('project.set.dateFormats') }}</span>
+										<el-tooltip :content="t('project.set.dateFormatsTip')" placement="top">
+											<el-icon class="tip-icon"><QuestionFilled /></el-icon>
+										</el-tooltip>
+									</span>
+								</template>
 								<el-select
 									v-model="rule.date_formats"
 									multiple
@@ -294,6 +302,33 @@
 										</el-tooltip>
 									</span>
 								</p>
+							</el-form-item>
+						</div>
+
+						<div class="field span-2">
+							<el-form-item>
+								<template #label>
+									<span class="label-row">
+										<el-checkbox v-model="rule.smart_date_enabled">
+											{{ t('project.set.smartDate') }}
+										</el-checkbox>
+										<el-tooltip :content="t('project.set.smartDateTip')" placement="top">
+											<el-icon class="tip-icon"><QuestionFilled /></el-icon>
+										</el-tooltip>
+									</span>
+								</template>
+							</el-form-item>
+						</div>
+
+						<div v-if="!rule.smart_date_enabled" class="field span-2">
+							<el-form-item :label="t('project.set.pathDateFormat')">
+								<el-input
+									v-model="rule.path_date_format"
+									:placeholder="t('project.set.pathDateFormatPlaceholder')"
+									maxlength="64"
+									size="large"
+									clearable
+								/>
 							</el-form-item>
 						</div>
 
@@ -504,6 +539,8 @@ const rule = reactive({
 	split_pattern: '',
 	// Date format multi-select: the extraction regex is derived by the backend from the formats; empty = all system defaults
 	date_formats: [] as string[],
+	smart_date_enabled: false,
+	path_date_format: '',
 	timezone: '',
 	default_level: '',
 	priority: 0
@@ -604,6 +641,8 @@ function resetRule() {
 	// An empty date_formats = don't parse log time, use collection time directly (in the UI, nothing checked).
 	// Both create and edit display the DB value as-is, avoiding "looks all-selected but cleared after saving".
 	rule.date_formats = [...(r?.date_formats ?? [])]
+	rule.smart_date_enabled = Boolean(r?.smart_date_enabled)
+	rule.path_date_format = r?.path_date_format ?? ''
 	rule.timezone = r?.timezone ?? defaultTimezone.value
 	rule.default_level = r?.default_level ?? defaultLevel.value
 	rule.priority = r?.priority ?? 0
@@ -616,7 +655,9 @@ const ruleEmptied = computed(() => {
 	return (
 		!rule.filename_pattern.trim() &&
 		!rule.split_pattern.trim() &&
-		rule.date_formats.length === 0
+		rule.date_formats.length === 0 &&
+		!rule.smart_date_enabled &&
+		!rule.path_date_format.trim()
 	)
 })
 
@@ -668,6 +709,8 @@ function clearRule() {
 	rule.filename_pattern = ''
 	rule.split_pattern = ''
 	rule.date_formats = []
+	rule.smart_date_enabled = false
+	rule.path_date_format = ''
 	rule.name = t('project.set.defaultRuleName')
 	rule.priority = 0
 	rule.timezone = defaultTimezone.value
@@ -680,6 +723,8 @@ function rulePayload(): RuleEnginePayload {
 		filename_pattern: rule.filename_pattern.trim() || undefined,
 		split_pattern: rule.split_pattern.trim() || undefined,
 		date_formats: rule.date_formats.length ? [...rule.date_formats] : undefined,
+		smart_date_enabled: rule.smart_date_enabled,
+		path_date_format: rule.path_date_format.trim() || undefined,
 		timezone: rule.timezone.trim() || undefined,
 		default_level: rule.default_level || undefined,
 		priority: rule.priority
@@ -845,6 +890,17 @@ async function save(payload: Record<string, unknown>) {
 	font-size: 12px;
 	line-height: 1.9;
 	color: var(--text-muted);
+}
+
+.tip-icon {
+	font-size: 14px;
+	color: var(--text-faint);
+	cursor: help;
+	vertical-align: middle;
+
+	&:hover {
+		color: var(--primary-color);
+	}
 }
 
 /* Example list: two per row, monospace, dashed underline hints it's hoverable */
